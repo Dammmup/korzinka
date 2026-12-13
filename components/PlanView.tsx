@@ -29,6 +29,13 @@ export default function PlanView({ plan: initial, onNew }: { plan: Plan; onNew: 
   const [plan, setPlan] = useState(initial);
   useEffect(() => setPlan(initial), [initial]);
   const [sheet, setSheet] = useState(false);
+  const [bot, setBot] = useState<string | null>(null);
+  useEffect(() => {
+    fetch("/api/telegram/info")
+      .then((r) => r.json())
+      .then((d: { enabled?: boolean; username?: string }) => setBot(d.enabled && d.username ? d.username : null))
+      .catch(() => {});
+  }, []);
   const [recalc, setRecalc] = useState("");
   const recalcPrices = async () => {
     setRecalc("Пересчитываю корзину…");
@@ -122,6 +129,12 @@ export default function PlanView({ plan: initial, onNew }: { plan: Plan; onNew: 
             <b>{p.countCalories ? kcalPerDay : plan.recipes.length}</b>
           </div>
         </motion.div>
+
+        {bot && plan.id && (
+          <a className="btn ghost small tg-btn" href={`https://t.me/${bot}?start=${plan.id}`} target="_blank" rel="noopener noreferrer">
+            ✈️ Отправить в Telegram
+          </a>
+        )}
 
         {missing.length > 0 && (
           <div className="warn" style={{ marginBottom: 12 }}>

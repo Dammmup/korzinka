@@ -220,3 +220,5 @@ input { font: inherit; color: inherit; }
 .cam { position: relative; text-align: center; }
 .cam video { width: 100%; border-radius: 18px; background: #000; aspect-ratio: 3 / 4; object-fit: cover; }
 .cam-frame { position: absolute; left: 18%; right: 18%; top: 12%; aspect-ratio: 1; border: 3px solid rgba(255,255,255,0.85); border-radius: 18px; pointer-events: none; }
+
+.tg-btn { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -4px 0 12px; text-decoration: none; }
