@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import Wizard from "./Wizard";
 import Analysis from "./Analysis";
-import { emptyProfile, LAST_PLAN_KEY, load, PROFILE_KEY, save, STEP_KEY } from "@/lib/client";
+import { emptyProfile, LAST_PLAN_KEY, load, PROFILE_KEY, save, STEP_KEY, withArbuzDefault } from "@/lib/client";
 import type { Plan, Profile } from "@/lib/types";
 
 type Phase = "intro" | "wizard" | "analysis";
@@ -18,7 +18,10 @@ export default function App() {
   const [lastPlan, setLastPlan] = useState<string | null>(null);
 
   useEffect(() => {
-    setProfileState({ ...emptyProfile(), ...load<Partial<Profile>>(PROFILE_KEY, {}) });
+    const stored = load<Partial<Profile> | null>(PROFILE_KEY, null);
+    const p = withArbuzDefault({ ...emptyProfile(), ...(stored ?? {}) });
+    setProfileState(p);
+    if (stored) save(PROFILE_KEY, p);
     setStepState(load<number>(STEP_KEY, 0));
     setLastPlan(load<string | null>(LAST_PLAN_KEY, null));
     setReady(true);

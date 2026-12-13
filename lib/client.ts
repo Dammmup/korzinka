@@ -8,7 +8,7 @@ export const planKey = (id: string) => `korzinka-plan-${id}`;
 export const LAST_PLAN_KEY = "korzinka-last-plan";
 
 export const emptyProfile = (): Profile => ({
-  stores: [],
+  stores: ["arbuz"],
   adults: 2,
   kids: 0,
   portions: defaultPortions(2, 0),
@@ -27,6 +27,20 @@ export const emptyProfile = (): Profile => ({
   budget: 0,
   budgetPeriod: "days",
 });
+
+/** Arbuz включён по умолчанию; в старые профили добавляется один раз (потом можно снять) */
+export const ARBUZ_DEFAULT_KEY = "korzinka-arbuz-default-v1";
+export function withArbuzDefault(p: Profile): Profile {
+  if (load<boolean>(ARBUZ_DEFAULT_KEY, false)) return p;
+  save(ARBUZ_DEFAULT_KEY, true);
+  return p.stores.includes("arbuz") ? p : { ...p, stores: [...p.stores, "arbuz"] };
+}
+
+/** Почему сайт магазина не дал цены, простыми словами */
+export function liveProblem(error?: string) {
+  if (!error) return "сайт не ответил";
+  return /401|403|токен/i.test(error) ? "сайт пускает только после входа" : "сайт не ответил";
+}
 
 export function load<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;

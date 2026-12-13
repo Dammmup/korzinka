@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ALLERGENS, DISLIKES, PANTRY_OPTIONS, PRODUCT_MAP, shortLabel } from "@/lib/catalog";
 import { STORES } from "@/lib/stores";
 import { DAY_SHORT, defaultPortions, planDays } from "@/lib/rules";
-import { loadReceipts, post, tenge } from "@/lib/client";
+import { liveProblem, loadReceipts, post, tenge } from "@/lib/client";
 import ReceiptSheet from "./ReceiptSheet";
 import type { MealType, Profile } from "@/lib/types";
 import { TOOL_LIST, ToolIcon } from "./ToolIcons";
@@ -251,6 +251,7 @@ function StoresStep({ p, patch }: { p: Profile; patch: Patch }) {
     if (receipts[id]) parts.push(`чеков: ${receipts[id]}`);
     if (parts.length) return parts.join(" · ");
     if ((id === "arbuz" || id === "galmart") && live === null) return "проверяю сайт…";
+    if (l && !l.ok) return `${liveProblem(l.error)}, цены примерные`;
     return "цены примерные";
   };
   return (

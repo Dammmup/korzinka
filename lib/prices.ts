@@ -136,9 +136,13 @@ export async function loadPriceBook(storeIds: string[], extra: StorePrice[] = []
     if (c.live) parts.push(`${name}: ${c.live} ${plural(c.live, "цена", "цены", "цен")} с сайта`);
     if (c.receipt) parts.push(`${name}: ${c.receipt} ${plural(c.receipt, "цена", "цены", "цен")} из чеков`);
   }
-  const note = parts.length
+  const failed = live.status
+    .filter((st) => !st.ok && ids.includes(st.storeId))
+    .map((st) => `${storeById(st.storeId)!.name}: ${/401|403|токен/i.test(st.error ?? "") ? "сайт пускает только после входа" : "сайт не ответил"}, цены примерные.`);
+  const note0 = parts.length
     ? `Настоящие цены: ${parts.join("; ")}. Остальные примерные, по справочнику от ${CATALOG_META.updatedAt}.`
     : `Цены примерные: справочник по Алматы от ${CATALOG_META.updatedAt}. Добавьте чек из магазина, чтобы цены стали настоящими.`;
+  const note = failed.length ? `${note0} ${failed.join(" ")}` : note0;
 
   return {
     deals,
