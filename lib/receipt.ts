@@ -219,7 +219,8 @@ export function itemsFromJson(json: unknown): { items: ReceiptItem[]; keys: stri
           const price = pickNum(f, /^(price|unitPrice|unit_price|cost|pricePerUnit)$/i);
           const qty = pickNum(f, /^(quantity|qty|count|amount)$/i);
           const sum = pickNum(f, /^(sum|total|totalSum|total_sum|fullSum|full_sum|cost_total|summa)$/i);
-          const unit = pickStr(f, /unit|measure/i) ?? "";
+          const unitNum = pickNum(f, /unit|measure/i);
+          const unit = pickStr(f, /unit|measure/i) ?? (unitNum != null ? String(unitNum) : "");
           if (!name || !(price || sum)) continue;
           const q = qty && qty > 0 ? qty : 1;
           const p = price && price > 0 ? price : (sum ?? 0) / q;
@@ -352,7 +353,7 @@ export async function readReceipt(raw: string): Promise<Receipt> {
       items = itemsFromHtml(res.text);
     }
     const text = decode(res.text);
-    r = { ofd: "ofd1.kz", url: u.toString(), date, total, items, seller: text.match(/(ТОО|ИП|АО)\s+[«"]?[^«»"]{2,60}[»"]?/)?.[0] };
+    r = { ofd: "ofd1.kz", url: u.toString(), date, total, items, seller: [...text.matchAll(/(ТОО|ИП|АО)\s+[«"]?[^«»"]{2,60}[»"]?/g)].map((m) => m[0]).find((x) => !/транстелеком|казахтелеком|ОФД/i.test(x)) };
     r.storeId = detectStore(text.slice(0, 3000));
   } else {
     const res = await get(u.toString(), { accept: "text/html,application/json" });

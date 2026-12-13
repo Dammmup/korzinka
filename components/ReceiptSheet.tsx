@@ -309,6 +309,11 @@ export default function ReceiptSheet({ open, onClose, onSaved, defaultStore }: {
                   Чек от {fmtDate(receipt.date)}
                   {receipt.total ? ` на ${tenge(receipt.total)}` : ""}, {receipt.items.length} строк. {receipt.seller ? `Продавец: ${receipt.seller}.` : ""}
                 </p>
+                {receipt.date && Date.now() - Date.parse(receipt.date) > 90 * 86400000 && (
+                  <div className="note warn" style={{ marginBottom: 10 }}>
+                    Чек старше трёх месяцев: цены из него уже не попадут в расчёт.
+                  </div>
+                )}
                 <small className="sheet-label">Из какого магазина чек?</small>
                 <div className="chips" style={{ marginBottom: 12 }}>
                   {STORES.map((s) => (
