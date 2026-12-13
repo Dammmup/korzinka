@@ -113,6 +113,10 @@ export interface Basket {
   total: number;
   byStore: Record<string, number>;
   savings: number;
+  /** сколько стоила бы вся корзина в каждом выбранном магазине */
+  compare?: { storeId: string; total: number; missing: number }[];
+  /** почему товары разложены по магазинам именно так */
+  strategy?: "single" | "split";
 }
 
 export interface Plan {

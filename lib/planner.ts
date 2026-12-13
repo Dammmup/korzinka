@@ -1,50 +1,83 @@
-import { PRODUCT_MAP, RECIPES } from "./catalog";
+import { PRODUCT_MAP, RECIPES, RECIPE_MAP } from "./catalog";
 import type { PriceBook } from "./prices";
-import { MEAL_LABEL, planDays, recipeAllowed, recipeScore } from "./rules";
+import { MEAL_ORDER, planDays, recipeAllowed, recipeScore } from "./rules";
 import type { Basket, BasketLine, MealType, Profile, Recipe, Slot } from "./types";
 
-/** Кандидаты для каждого приёма пищи; если по инструментам ничего не нашлось, ограничение ослабляется. */
-export function candidates(pool: Recipe[], p: Profile, meal: MealType, dealKeys: Set<string>, keepOrder = false) {
+/** Кандидаты для каждого приёма пищи, лучшие по ответам анкеты первыми. Если по технике ничего нет, ограничение ослабляется. */
+export function candidates(pool: Recipe[], p: Profile, meal: MealType, dealKeys: Set<string>) {
   let list = pool.filter((r) => r.meals.includes(meal) && recipeAllowed(r, p, { strictTools: true }));
   if (list.length === 0) list = pool.filter((r) => r.meals.includes(meal) && recipeAllowed(r, p, { strictTools: false }));
-  return keepOrder ? list : list.sort((a, b) => recipeScore(b, p, dealKeys) - recipeScore(a, p, dealKeys));
+  return list.sort((a, b) => recipeScore(b, p, dealKeys) - recipeScore(a, p, dealKeys));
 }
 
-/** Расставляет рецепты по дням. В дни без готовки едим то, что приготовили в ближайший прошлый день готовки. */
-export function buildSlots(p: Profile, pool: Recipe[], dealKeys: Set<string>, keepOrder = false): Slot[] {
+export interface SlotOptions {
+  /** цена порции блюда, ₸ */
+  cost?: (r: Recipe) => number;
+  /** насколько сильно экономить: 0 — только вкус, большие значения — самое дешёвое из разнообразного */
+  thrift?: number;
+}
+
+/**
+ * Расставляет блюда по дням готовки так, чтобы меню было разнообразным:
+ * одно блюдо не готовится чаще, чем нужно, не повторяется в соседние дни готовки и в один день.
+ * В дни без готовки едим приготовленное в ближайший прошлый день готовки.
+ */
+export function buildSlots(p: Profile, pool: Recipe[], dealKeys: Set<string>, opts: SlotOptions = {}): Slot[] {
   const days = planDays(p);
   const cook = [...p.cookDays].sort((a, b) => a - b);
-  const slots: Slot[] = [];
+  const meals = MEAL_ORDER.filter((m) => p.meals.includes(m));
+  const cands = new Map(meals.map((m) => [m, candidates(pool, p, m, dealKeys)] as const));
+  const distinct = new Set([...cands.values()].flat().map((r) => r.id)).size;
+  const cookSlots = cook.length * meals.filter((m) => cands.get(m)!.length).length;
+  // сколько раз за план можно приготовить одно блюдо, чтобы хватило на все дни готовки
+  const cap = Math.max(1, Math.ceil(cookSlots / Math.max(1, distinct)));
+  const thrift = opts.thrift ?? 0;
+  const costCache = new Map<string, number>();
+  const cost = (r: Recipe) => {
+    if (!opts.cost) return 0;
+    if (!costCache.has(r.id)) costCache.set(r.id, opts.cost(r));
+    return costCache.get(r.id)!;
+  };
+
   const usage = new Map<string, number>();
-  const usedOnDay = new Map<number, Set<string>>();
-  for (const meal of p.meals) {
-    const cands = candidates(pool, p, meal, dealKeys, keepOrder);
-    if (!cands.length) continue;
-    const cookedRecipe = new Map<number, string>();
-    let last = "";
-    for (const d of cook) {
-      const today = usedOnDay.get(d) ?? new Set<string>();
-      // берём хорошо подходящее блюдо, которое реже всего встречалось и не стоит в этот день в другом приёме пищи
-      const pick =
-        cands
-          .map((r, idx) => ({ r, rank: idx + (usage.get(r.id) ?? 0) * 3 + (r.id === last ? 50 : 0) + (today.has(r.id) ? 100 : 0) }))
-          .sort((a, b) => a.rank - b.rank)[0].r;
-      cookedRecipe.set(d, pick.id);
+  const cookedOn = new Map<string, string>(); // `${day}-${meal}` -> recipeId
+  const onDay = new Map<number, Set<string>>();
+  for (let di = 0; di < cook.length; di++) {
+    const d = cook[di];
+    const today = new Set<string>();
+    const prevDay = di > 0 ? onDay.get(cook[di - 1]) : undefined;
+    for (const meal of meals) {
+      const list = cands.get(meal)!;
+      if (!list.length) continue;
+      const maxCost = Math.max(1, ...list.map(cost));
+      const pick = list
+        .map((r, idx) => {
+          const used = usage.get(r.id) ?? 0;
+          let rank = (idx / Math.max(1, list.length - 1)) * 10; // насколько хорошо подходит под ответы
+          rank += thrift * (cost(r) / maxCost) * 10; // насколько дорого
+          rank += used * 8;
+          if (used >= cap) rank += 1e6;
+          if (today.has(r.id)) rank += 1e5;
+          if (prevDay?.has(r.id)) rank += 5e4;
+          return { r, rank };
+        })
+        .sort((a, b) => a.rank - b.rank)[0].r;
       usage.set(pick.id, (usage.get(pick.id) ?? 0) + 1);
       today.add(pick.id);
-      usedOnDay.set(d, today);
-      last = pick.id;
+      cookedOn.set(`${d}-${meal}`, pick.id);
     }
-    for (const d of days) {
-      if (cook.includes(d)) {
-        slots.push({ day: d, meal, recipeId: cookedRecipe.get(d)!, cooked: true, cookedOn: d });
-      } else {
-        const prev = [...cook].reverse().find((c) => c < d) ?? cook[cook.length - 1];
-        slots.push({ day: d, meal, recipeId: cookedRecipe.get(prev)!, cooked: false, cookedOn: prev });
-      }
+    onDay.set(d, today);
+  }
+
+  const slots: Slot[] = [];
+  for (const d of days) {
+    const src = cook.includes(d) ? d : ([...cook].reverse().find((c) => c < d) ?? cook[cook.length - 1]);
+    for (const meal of meals) {
+      const id = cookedOn.get(`${src}-${meal}`);
+      if (id) slots.push({ day: d, meal, recipeId: id, cooked: src === d, cookedOn: src });
     }
   }
-  return slots.sort((a, b) => a.day - b.day);
+  return slots;
 }
 
 /** Самая низкая цена упаковки среди выбранных магазинов */
@@ -112,12 +145,16 @@ export function buildBasket(p: Profile, slots: Slot[], recipes: Map<string, Reci
     };
   };
 
-  // вариант 1: всё в одном самом выгодном магазине
-  let bestSingle: { storeId: string; lines: BasketLine[]; total: number } | null = null;
+  // вариант 1: всё в одном самом выгодном магазине (магазин, где чего-то нет, проигрывает)
+  let bestSingle: { storeId: string; lines: BasketLine[]; total: number; missing: number } | null = null;
+  const compare: NonNullable<Basket["compare"]> = [];
   for (const s of stores) {
     const lines = keys.map((k) => lineFor(k, s)).filter((l): l is BasketLine => Boolean(l));
     const total = lines.reduce((a, l) => a + l.total, 0);
-    if (!bestSingle || total < bestSingle.total) bestSingle = { storeId: s, lines, total };
+    const missing = keys.length - lines.length;
+    compare.push({ storeId: s, total, missing });
+    if (!bestSingle || missing < bestSingle.missing || (missing === bestSingle.missing && total < bestSingle.total))
+      bestSingle = { storeId: s, lines, total, missing };
   }
   // вариант 2: каждый товар там, где дешевле
   const split = keys
@@ -128,7 +165,7 @@ export function buildBasket(p: Profile, slots: Slot[], recipes: Map<string, Reci
     .filter((l): l is BasketLine => Boolean(l));
   const splitTotal = split.reduce((a, l) => a + l.total, 0);
   // разделять покупку по магазинам имеет смысл, только если это заметно дешевле
-  const useSplit = bestSingle && stores.length > 1 && splitTotal < bestSingle.total * 0.93;
+  const useSplit = Boolean(bestSingle && stores.length > 1 && (bestSingle.missing > 0 || splitTotal < bestSingle.total * 0.93));
   const lines = (useSplit ? split : bestSingle?.lines ?? []).sort((a, b) => a.storeId.localeCompare(b.storeId) || a.name.localeCompare(b.name));
 
   const byStore: Record<string, number> = {};
@@ -137,12 +174,28 @@ export function buildBasket(p: Profile, slots: Slot[], recipes: Map<string, Reci
     byStore[l.storeId] = (byStore[l.storeId] ?? 0) + l.total;
     if (l.oldPrice && l.oldPrice > l.unitPrice) savings += (l.oldPrice - l.unitPrice) * l.packs;
   }
-  return { lines, fromPantry, total: lines.reduce((a, l) => a + l.total, 0), byStore, savings };
+  compare.sort((a, b) => a.missing - b.missing || a.total - b.total);
+  return {
+    lines,
+    fromPantry,
+    total: lines.reduce((a, l) => a + l.total, 0),
+    byStore,
+    savings,
+    compare,
+    strategy: useSplit ? "split" : "single",
+  };
+}
+
+/** Все блюда, из которых можно собирать план: уже выбранные (в том числе от ИИ) и библиотека. */
+function budgetPool(recipes: Map<string, Recipe>) {
+  const pool = new Map<string, Recipe>(RECIPES.map((r) => [r.id, r]));
+  for (const [id, r] of recipes) pool.set(id, r);
+  return [...pool.values()];
 }
 
 /**
- * Сверка с бюджетом: пока корзина дороже лимита, меняем самое дорогое блюдо
- * на более дешёвое подходящее из общей библиотеки.
+ * Сверка с бюджетом. Если корзина дороже лимита, план пересобирается с растущим упором на цену,
+ * но с теми же правилами разнообразия: блюда не повторяются подряд и не готовятся чаще нужного.
  */
 export function fitBudget(
   p: Profile,
@@ -153,71 +206,48 @@ export function fitBudget(
 ) {
   const changes: string[] = [];
   let basket = buildBasket(p, slots, recipes, book);
+  if (basket.total <= p.budget) return { basket, changes };
+
   const pantry = pantrySet(p);
   const stores = p.stores.length ? p.stores : ["small"];
+  const pool = budgetPool(recipes);
+  const byId = new Map(pool.map((r) => [r.id, r]));
   const cost = (r: Recipe) => recipeCostPerPortion(r, book, stores, pantry);
-  const tried = new Set<string>();
+  const before = new Set(slots.map((s) => s.recipeId));
+  const startTotal = basket.total;
 
-  for (let iter = 0; iter < 14 && basket.total > p.budget; iter++) {
-    const used = [...new Set(slots.map((s) => s.recipeId))].map((id) => recipes.get(id)!).filter((r) => !tried.has(r.id));
-    if (!used.length) break;
-    const weight = (r: Recipe) => cost(r) * slots.filter((s) => s.recipeId === r.id).length;
-    const worst = used.sort((a, b) => weight(b) - weight(a))[0];
-    tried.add(worst.id);
-    const meal = slots.find((s) => s.recipeId === worst.id)!.meal;
-    const alt = candidates(RECIPES, p, meal, dealKeys)
-      .filter((r) => r.id !== worst.id && cost(r) < cost(worst) * 0.9)
-      .sort((a, b) => cost(a) - cost(b))[0];
-    if (!alt) continue;
-    recipes.set(alt.id, alt);
-    const diff = Math.round((cost(worst) - cost(alt)) * p.portions);
-    for (const s of slots) if (s.recipeId === worst.id) s.recipeId = alt.id;
-    changes.push(`${MEAL_LABEL[meal]}: «${worst.title}» заменил на «${alt.title}», порция дешевле примерно на ${diff} ₸`);
-    basket = buildBasket(p, slots, recipes, book);
+  let best = { slots, basket };
+  for (const thrift of [0.5, 1, 2, 4, 8, 20, 100]) {
+    const next = buildSlots(p, pool, dealKeys, { cost, thrift });
+    const b = buildBasket(p, next, byId, book);
+    if (b.total < best.basket.total) best = { slots: next, basket: b };
+    if (b.total <= p.budget) break;
   }
-  if (basket.total > p.budget) {
-    // жадная замена не помогла: берём самый дешёвый вариант меню целиком
-    const cheap = cheapestPlan(p, book);
-    if (cheap.basket.total < basket.total) {
-      slots.splice(0, slots.length, ...cheap.slots);
-      recipes.clear();
-      cheap.recipes.forEach((r, id) => recipes.set(id, r));
-      basket = cheap.basket;
-      changes.length = 0;
-      changes.push("Меню целиком перестроено на самые бюджетные подходящие блюда");
-    }
-  }
+  if (best.slots === slots) return { basket, changes };
+
+  slots.splice(0, slots.length, ...best.slots);
+  basket = best.basket;
+  const after = new Set(slots.map((s) => s.recipeId));
+  for (const id of after) if (!recipes.has(id)) recipes.set(id, byId.get(id)!);
+  const removed = [...before].filter((id) => !after.has(id)).map((id) => recipes.get(id)?.title).filter(Boolean);
+  const added = [...after].filter((id) => !before.has(id)).map((id) => recipes.get(id)?.title).filter(Boolean);
+  if (removed.length) changes.push(`Убрал дорогие блюда: ${removed.join(", ")}`);
+  if (added.length) changes.push(`Добавил подешевле: ${added.join(", ")}`);
+  changes.push(`Корзина стала дешевле на ${Math.round(startTotal - basket.total).toLocaleString("ru-RU")} ₸`);
   return { basket, changes };
 }
 
-/** Самый дешёвый план: по три самых дешёвых подходящих блюда на приём пищи. */
+/** Самый дешёвый разнообразный план под ответы анкеты. */
 export function cheapestPlan(p: Profile, book: PriceBook) {
   const pantry = pantrySet(p);
   const stores = p.stores.length ? p.stores : ["small"];
-  const costs = new Map<string, number>();
-  const cost = (r: Recipe) => {
-    if (!costs.has(r.id)) costs.set(r.id, recipeCostPerPortion(r, book, stores, pantry));
-    return costs.get(r.id)!;
-  };
-  const pool: Recipe[] = [];
-  for (const meal of p.meals) {
-    const cheap = candidates(RECIPES, p, meal, new Set())
-      .sort((a, b) => cost(a) - cost(b))
-      .slice(0, 3);
-    pool.push(...cheap.map((r) => ({ ...r, id: `${r.id}`, meals: [meal] })));
-  }
-  const slots = buildSlots(p, pool, new Set(), true);
-  const recipes = new Map<string, Recipe>();
-  for (const r of pool) recipes.set(r.id, { ...(recipes.get(r.id) ?? r), meals: [...new Set([...(recipes.get(r.id)?.meals ?? []), ...r.meals])] });
-  return { slots, recipes, basket: buildBasket(p, slots, recipes, book) };
+  const cost = (r: Recipe) => recipeCostPerPortion(r, book, stores, pantry);
+  const slots = buildSlots(p, RECIPES, new Set(), { cost, thrift: 100 });
+  return { slots, recipes: RECIPE_MAP, basket: buildBasket(p, slots, RECIPE_MAP, book) };
 }
 
-/** Минимальный бюджет: настоящая корзина самого дешёвого плана, с округлением до упаковок. */
+/** Минимальный бюджет: настоящая корзина самого дешёвого разнообразного плана, с округлением до упаковок. */
 export function minBudget(p: Profile, book: PriceBook) {
-  const dealKeys = new Set(book.deals.map((d) => d.productKey));
-  const slots = buildSlots(p, RECIPES, dealKeys);
-  const recipes = new Map(RECIPES.map((r) => [r.id, r]));
-  // бюджет 1 ₸ заставляет алгоритм заменить всё, что можно, и сравнить с самым дешёвым меню
-  const { basket } = fitBudget({ ...p, budget: 1 }, slots, recipes, book, dealKeys);
+  const { basket } = cheapestPlan(p, book);
   return Math.max(1000, Math.ceil(basket.total / 500) * 500);
 }

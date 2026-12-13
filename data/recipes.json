@@ -1724,5 +1724,1079 @@
   "steps": [
    "Сварите макароны и сосиски, подайте с маслом."
   ]
+ },
+ {
+  "id": "avocado_tomato_toast",
+  "title": "Хлеб с авокадо и помидорами",
+  "emoji": "🥑",
+  "meals": [
+   "breakfast",
+   "snack"
+  ],
+  "minutes": 10,
+  "tools": [],
+  "styles": [
+   "quick20",
+   "light"
+  ],
+  "diets": [
+   "vegan",
+   "pp"
+  ],
+  "kcal": 330,
+  "protein": 8,
+  "fat": 18,
+  "carbs": 34,
+  "ingredients": [
+   {
+    "key": "bread_whole",
+    "qty": 70
+   },
+   {
+    "key": "avocado",
+    "qty": 0.5
+   },
+   {
+    "key": "tomato",
+    "qty": 80
+   },
+   {
+    "key": "lemon",
+    "qty": 10
+   }
+  ],
+  "steps": [
+   "Разомните авокадо с лимоном и солью.",
+   "Выложите на хлеб, сверху ломтики помидора."
+  ]
+ },
+ {
+  "id": "buckwheat_apple",
+  "title": "Гречневая каша с яблоком",
+  "emoji": "🍎",
+  "meals": [
+   "breakfast"
+  ],
+  "minutes": 20,
+  "tools": [
+   "stove",
+   "pot"
+  ],
+  "styles": [
+   "quick20",
+   "light"
+  ],
+  "diets": [
+   "vegan",
+   "pp",
+   "home"
+  ],
+  "kcal": 310,
+  "protein": 9,
+  "fat": 5,
+  "carbs": 58,
+  "ingredients": [
+   {
+    "key": "buckwheat",
+    "qty": 60
+   },
+   {
+    "key": "apple",
+    "qty": 100
+   },
+   {
+    "key": "sugar",
+    "qty": 8
+   },
+   {
+    "key": "oil",
+    "qty": 3
+   }
+  ],
+  "steps": [
+   "Сварите гречку на воде.",
+   "Добавьте тёртое или нарезанное яблоко и сахар."
+  ]
+ },
+ {
+  "id": "rice_pumpkin_porridge",
+  "title": "Рисовая каша с тыквой",
+  "emoji": "🎃",
+  "meals": [
+   "breakfast"
+  ],
+  "minutes": 30,
+  "tools": [
+   "stove",
+   "pot"
+  ],
+  "styles": [
+   "home"
+  ],
+  "diets": [
+   "home"
+  ],
+  "kcal": 340,
+  "protein": 8,
+  "fat": 9,
+  "carbs": 56,
+  "ingredients": [
+   {
+    "key": "rice",
+    "qty": 50
+   },
+   {
+    "key": "pumpkin",
+    "qty": 120
+   },
+   {
+    "key": "milk",
+    "qty": 180
+   },
+   {
+    "key": "butter",
+    "qty": 5
+   },
+   {
+    "key": "sugar",
+    "qty": 8
+   }
+  ],
+  "steps": [
+   "Отварите тыкву кубиками 10 минут.",
+   "Добавьте рис и молоко, варите 20 минут на слабом огне."
+  ]
+ },
+ {
+  "id": "eggs_veggies",
+  "title": "Яичница с перцем и помидорами",
+  "emoji": "🍳",
+  "meals": [
+   "breakfast",
+   "dinner"
+  ],
+  "minutes": 12,
+  "tools": [
+   "stove",
+   "pan"
+  ],
+  "styles": [
+   "quick20",
+   "pan",
+   "home"
+  ],
+  "diets": [
+   "protein",
+   "home"
+  ],
+  "kcal": 320,
+  "protein": 18,
+  "fat": 24,
+  "carbs": 8,
+  "ingredients": [
+   {
+    "key": "eggs",
+    "qty": 2
+   },
+   {
+    "key": "bell_pepper",
+    "qty": 60
+   },
+   {
+    "key": "tomato",
+    "qty": 80
+   },
+   {
+    "key": "oil",
+    "qty": 5
+   }
+  ],
+  "steps": [
+   "Обжарьте перец и помидоры 3 минуты.",
+   "Разбейте яйца и жарьте под крышкой до готовности."
+  ]
+ },
+ {
+  "id": "bliny",
+  "title": "Блины со сметаной",
+  "emoji": "🥞",
+  "meals": [
+   "breakfast",
+   "snack"
+  ],
+  "minutes": 30,
+  "tools": [
+   "stove",
+   "pan"
+  ],
+  "styles": [
+   "pan",
+   "home"
+  ],
+  "diets": [
+   "home"
+  ],
+  "kcal": 430,
+  "protein": 12,
+  "fat": 16,
+  "carbs": 58,
+  "ingredients": [
+   {
+    "key": "flour",
+    "qty": 60
+   },
+   {
+    "key": "milk",
+    "qty": 150
+   },
+   {
+    "key": "eggs",
+    "qty": 0.5
+   },
+   {
+    "key": "sugar",
+    "qty": 8
+   },
+   {
+    "key": "oil",
+    "qty": 8
+   },
+   {
+    "key": "smetana",
+    "qty": 30
+   }
+  ],
+  "steps": [
+   "Смешайте муку, молоко, яйцо и сахар в жидкое тесто.",
+   "Жарьте тонкие блины на смазанной сковороде."
+  ]
+ },
+ {
+  "id": "bean_soup",
+  "title": "Фасолевый суп",
+  "emoji": "🫘",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "minutes": 30,
+  "tools": [
+   "stove",
+   "pot"
+  ],
+  "styles": [
+   "quick20",
+   "home"
+  ],
+  "diets": [
+   "vegan",
+   "soupy",
+   "pp",
+   "home"
+  ],
+  "kcal": 300,
+  "protein": 14,
+  "fat": 6,
+  "carbs": 46,
+  "ingredients": [
+   {
+    "key": "beans_can",
+    "qty": 130
+   },
+   {
+    "key": "potato",
+    "qty": 100
+   },
+   {
+    "key": "carrot",
+    "qty": 40
+   },
+   {
+    "key": "onion",
+    "qty": 30
+   },
+   {
+    "key": "tomato_paste",
+    "qty": 15
+   },
+   {
+    "key": "oil",
+    "qty": 5
+   }
+  ],
+  "steps": [
+   "Обжарьте лук и морковь с томатной пастой.",
+   "Сварите картофель 15 минут, добавьте зажарку и фасоль на 5 минут."
+  ]
+ },
+ {
+  "id": "shchi",
+  "title": "Щи из свежей капусты",
+  "emoji": "🥬",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "minutes": 40,
+  "tools": [
+   "stove",
+   "pot"
+  ],
+  "styles": [
+   "home",
+   "light"
+  ],
+  "diets": [
+   "vegan",
+   "soupy",
+   "pp",
+   "home"
+  ],
+  "kcal": 190,
+  "protein": 5,
+  "fat": 6,
+  "carbs": 28,
+  "ingredients": [
+   {
+    "key": "cabbage",
+    "qty": 150
+   },
+   {
+    "key": "potato",
+    "qty": 100
+   },
+   {
+    "key": "carrot",
+    "qty": 40
+   },
+   {
+    "key": "onion",
+    "qty": 30
+   },
+   {
+    "key": "tomato_paste",
+    "qty": 10
+   },
+   {
+    "key": "greens",
+    "qty": 5
+   },
+   {
+    "key": "oil",
+    "qty": 5
+   }
+  ],
+  "steps": [
+   "Сварите картофель и капусту 20 минут.",
+   "Добавьте обжаренные лук и морковь с пастой, варите ещё 10 минут.",
+   "Посыпьте зеленью."
+  ]
+ },
+ {
+  "id": "buckwheat_mushrooms",
+  "title": "Гречка с грибами и луком",
+  "emoji": "🍄",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "minutes": 25,
+  "tools": [
+   "stove",
+   "pan",
+   "pot"
+  ],
+  "styles": [
+   "quick20",
+   "home"
+  ],
+  "diets": [
+   "vegan",
+   "pp",
+   "home"
+  ],
+  "kcal": 380,
+  "protein": 13,
+  "fat": 10,
+  "carbs": 58,
+  "ingredients": [
+   {
+    "key": "buckwheat",
+    "qty": 80
+   },
+   {
+    "key": "mushrooms",
+    "qty": 120
+   },
+   {
+    "key": "onion",
+    "qty": 40
+   },
+   {
+    "key": "oil",
+    "qty": 10
+   }
+  ],
+  "steps": [
+   "Сварите гречку.",
+   "Обжарьте грибы с луком 10 минут и смешайте с гречкой."
+  ]
+ },
+ {
+  "id": "veg_fried_rice",
+  "title": "Рис с овощами и соевым соусом",
+  "emoji": "🍚",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "minutes": 20,
+  "tools": [
+   "stove",
+   "pan",
+   "pot"
+  ],
+  "styles": [
+   "quick20",
+   "pan",
+   "delivery"
+  ],
+  "diets": [
+   "vegan",
+   "pp"
+  ],
+  "kcal": 420,
+  "protein": 9,
+  "fat": 10,
+  "carbs": 72,
+  "ingredients": [
+   {
+    "key": "rice",
+    "qty": 80
+   },
+   {
+    "key": "veg_mix",
+    "qty": 150
+   },
+   {
+    "key": "soy_sauce",
+    "qty": 15
+   },
+   {
+    "key": "garlic",
+    "qty": 3
+   },
+   {
+    "key": "oil",
+    "qty": 10
+   }
+  ],
+  "steps": [
+   "Отварите рис.",
+   "Обжарьте овощи с чесноком 5 минут, добавьте рис и соевый соус."
+  ]
+ },
+ {
+  "id": "stewed_cabbage_sausages",
+  "title": "Тушёная капуста с сосисками",
+  "emoji": "🌭",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "minutes": 35,
+  "tools": [
+   "stove",
+   "pan"
+  ],
+  "styles": [
+   "pan",
+   "home"
+  ],
+  "diets": [
+   "home"
+  ],
+  "kcal": 430,
+  "protein": 16,
+  "fat": 28,
+  "carbs": 26,
+  "ingredients": [
+   {
+    "key": "cabbage",
+    "qty": 250
+   },
+   {
+    "key": "sausages",
+    "qty": 100
+   },
+   {
+    "key": "carrot",
+    "qty": 40
+   },
+   {
+    "key": "onion",
+    "qty": 30
+   },
+   {
+    "key": "tomato_paste",
+    "qty": 15
+   },
+   {
+    "key": "oil",
+    "qty": 10
+   }
+  ],
+  "steps": [
+   "Обжарьте лук и морковь, добавьте капусту и пасту.",
+   "Тушите под крышкой 20 минут, добавьте нарезанные сосиски на 5 минут."
+  ]
+ },
+ {
+  "id": "fried_potato_mushrooms",
+  "title": "Жареная картошка с грибами",
+  "emoji": "🥔",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "minutes": 30,
+  "tools": [
+   "stove",
+   "pan"
+  ],
+  "styles": [
+   "pan",
+   "home",
+   "delivery"
+  ],
+  "diets": [
+   "vegan",
+   "home"
+  ],
+  "kcal": 480,
+  "protein": 9,
+  "fat": 20,
+  "carbs": 62,
+  "ingredients": [
+   {
+    "key": "potato",
+    "qty": 250
+   },
+   {
+    "key": "mushrooms",
+    "qty": 100
+   },
+   {
+    "key": "onion",
+    "qty": 30
+   },
+   {
+    "key": "oil",
+    "qty": 20
+   },
+   {
+    "key": "greens",
+    "qty": 5
+   }
+  ],
+  "steps": [
+   "Обжарьте картофель брусочками 15 минут.",
+   "Добавьте грибы и лук, жарьте ещё 10 минут, посыпьте зеленью."
+  ]
+ },
+ {
+  "id": "navy_pasta",
+  "title": "Макароны по-флотски",
+  "emoji": "🍝",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "minutes": 25,
+  "tools": [
+   "stove",
+   "pot",
+   "pan"
+  ],
+  "styles": [
+   "quick20",
+   "home"
+  ],
+  "diets": [
+   "home",
+   "protein"
+  ],
+  "kcal": 590,
+  "protein": 28,
+  "fat": 22,
+  "carbs": 68,
+  "ingredients": [
+   {
+    "key": "pasta",
+    "qty": 100
+   },
+   {
+    "key": "beef_ground",
+    "qty": 100
+   },
+   {
+    "key": "onion",
+    "qty": 40
+   },
+   {
+    "key": "oil",
+    "qty": 8
+   }
+  ],
+  "steps": [
+   "Сварите макароны.",
+   "Обжарьте фарш с луком 10 минут и смешайте с макаронами."
+  ]
+ },
+ {
+  "id": "potato_casserole",
+  "title": "Картофельная запеканка с фаршем",
+  "emoji": "🥧",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "minutes": 55,
+  "tools": [
+   "oven",
+   "stove",
+   "pot"
+  ],
+  "styles": [
+   "home"
+  ],
+  "diets": [
+   "home",
+   "protein"
+  ],
+  "kcal": 560,
+  "protein": 28,
+  "fat": 28,
+  "carbs": 46,
+  "ingredients": [
+   {
+    "key": "potato",
+    "qty": 250
+   },
+   {
+    "key": "beef_ground",
+    "qty": 100
+   },
+   {
+    "key": "onion",
+    "qty": 30
+   },
+   {
+    "key": "milk",
+    "qty": 60
+   },
+   {
+    "key": "eggs",
+    "qty": 0.5
+   },
+   {
+    "key": "cheese",
+    "qty": 20
+   },
+   {
+    "key": "butter",
+    "qty": 5
+   }
+  ],
+  "steps": [
+   "Сделайте пюре с молоком и маслом.",
+   "Обжарьте фарш с луком.",
+   "Выложите слоями, смажьте яйцом, посыпьте сыром и запекайте 20 минут при 190°."
+  ]
+ },
+ {
+  "id": "chicken_veg_stew",
+  "title": "Курица, тушёная с овощами",
+  "emoji": "🍲",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "minutes": 45,
+  "tools": [
+   "stove",
+   "pot"
+  ],
+  "styles": [
+   "home",
+   "light"
+  ],
+  "diets": [
+   "protein",
+   "pp",
+   "home"
+  ],
+  "kcal": 430,
+  "protein": 32,
+  "fat": 16,
+  "carbs": 34,
+  "ingredients": [
+   {
+    "key": "chicken_thigh",
+    "qty": 160
+   },
+   {
+    "key": "potato",
+    "qty": 150
+   },
+   {
+    "key": "zucchini",
+    "qty": 100
+   },
+   {
+    "key": "carrot",
+    "qty": 40
+   },
+   {
+    "key": "onion",
+    "qty": 30
+   },
+   {
+    "key": "oil",
+    "qty": 5
+   }
+  ],
+  "steps": [
+   "Обжарьте курицу кусочками.",
+   "Добавьте овощи и немного воды, тушите 30 минут."
+  ]
+ },
+ {
+  "id": "hake_mash",
+  "title": "Хек с картофельным пюре",
+  "emoji": "🐟",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "minutes": 35,
+  "tools": [
+   "stove",
+   "pan",
+   "pot"
+  ],
+  "styles": [
+   "home"
+  ],
+  "diets": [
+   "fish",
+   "protein",
+   "home"
+  ],
+  "kcal": 470,
+  "protein": 30,
+  "fat": 16,
+  "carbs": 46,
+  "ingredients": [
+   {
+    "key": "hake",
+    "qty": 170
+   },
+   {
+    "key": "potato",
+    "qty": 250
+   },
+   {
+    "key": "milk",
+    "qty": 60
+   },
+   {
+    "key": "butter",
+    "qty": 10
+   },
+   {
+    "key": "lemon",
+    "qty": 10
+   },
+   {
+    "key": "oil",
+    "qty": 8
+   }
+  ],
+  "steps": [
+   "Обжарьте хек по 4 минуты с каждой стороны.",
+   "Сделайте пюре с молоком и маслом, подайте с лимоном."
+  ]
+ },
+ {
+  "id": "mujaddara",
+  "title": "Чечевица с рисом и жареным луком",
+  "emoji": "🍛",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "minutes": 35,
+  "tools": [
+   "stove",
+   "pot",
+   "pan"
+  ],
+  "styles": [
+   "home"
+  ],
+  "diets": [
+   "vegan",
+   "protein",
+   "pp"
+  ],
+  "kcal": 450,
+  "protein": 18,
+  "fat": 10,
+  "carbs": 72,
+  "ingredients": [
+   {
+    "key": "lentils",
+    "qty": 60
+   },
+   {
+    "key": "rice",
+    "qty": 50
+   },
+   {
+    "key": "onion",
+    "qty": 80
+   },
+   {
+    "key": "oil",
+    "qty": 15
+   },
+   {
+    "key": "spices",
+    "qty": 2
+   }
+  ],
+  "steps": [
+   "Варите чечевицу 10 минут, добавьте рис и варите ещё 15.",
+   "Обжарьте лук до золотистого и выложите сверху."
+  ]
+ },
+ {
+  "id": "airfryer_veggies",
+  "title": "Овощи с картофелем в аэрогриле",
+  "emoji": "🫑",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "minutes": 30,
+  "tools": [
+   "airfryer"
+  ],
+  "styles": [
+   "light",
+   "delivery"
+  ],
+  "diets": [
+   "vegan",
+   "pp"
+  ],
+  "kcal": 360,
+  "protein": 7,
+  "fat": 14,
+  "carbs": 50,
+  "ingredients": [
+   {
+    "key": "potato",
+    "qty": 200
+   },
+   {
+    "key": "zucchini",
+    "qty": 120
+   },
+   {
+    "key": "bell_pepper",
+    "qty": 80
+   },
+   {
+    "key": "eggplant",
+    "qty": 100
+   },
+   {
+    "key": "olive_oil",
+    "qty": 12
+   },
+   {
+    "key": "paprika",
+    "qty": 2
+   }
+  ],
+  "steps": [
+   "Нарежьте овощи крупно, смешайте с маслом и паприкой.",
+   "Готовьте 20–25 минут при 190°, встряхивая корзину."
+  ]
+ },
+ {
+  "id": "eggplant_tomato",
+  "title": "Баклажаны, тушёные с помидорами",
+  "emoji": "🍆",
+  "meals": [
+   "lunch",
+   "dinner"
+  ],
+  "minutes": 35,
+  "tools": [
+   "stove",
+   "pan"
+  ],
+  "styles": [
+   "pan",
+   "light"
+  ],
+  "diets": [
+   "vegan",
+   "pp"
+  ],
+  "kcal": 260,
+  "protein": 5,
+  "fat": 14,
+  "carbs": 26,
+  "ingredients": [
+   {
+    "key": "eggplant",
+    "qty": 200
+   },
+   {
+    "key": "tomato",
+    "qty": 150
+   },
+   {
+    "key": "onion",
+    "qty": 30
+   },
+   {
+    "key": "garlic",
+    "qty": 3
+   },
+   {
+    "key": "oil",
+    "qty": 15
+   },
+   {
+    "key": "greens",
+    "qty": 5
+   },
+   {
+    "key": "bread",
+    "qty": 50
+   }
+  ],
+  "steps": [
+   "Обжарьте баклажаны кубиками.",
+   "Добавьте лук, помидоры и чеснок, тушите 15 минут.",
+   "Подавайте с хлебом и зеленью."
+  ]
+ },
+ {
+  "id": "vinegret",
+  "title": "Винегрет",
+  "emoji": "🥗",
+  "meals": [
+   "lunch",
+   "dinner",
+   "snack"
+  ],
+  "minutes": 40,
+  "tools": [
+   "stove",
+   "pot"
+  ],
+  "styles": [
+   "light",
+   "home"
+  ],
+  "diets": [
+   "vegan",
+   "pp",
+   "home"
+  ],
+  "kcal": 230,
+  "protein": 5,
+  "fat": 10,
+  "carbs": 30,
+  "ingredients": [
+   {
+    "key": "beet",
+    "qty": 120
+   },
+   {
+    "key": "potato",
+    "qty": 100
+   },
+   {
+    "key": "carrot",
+    "qty": 60
+   },
+   {
+    "key": "peas_can",
+    "qty": 50
+   },
+   {
+    "key": "onion",
+    "qty": 20
+   },
+   {
+    "key": "oil",
+    "qty": 10
+   }
+  ],
+  "steps": [
+   "Отварите свёклу, картофель и морковь, остудите.",
+   "Нарежьте кубиками, добавьте горошек, лук и масло."
+  ]
+ },
+ {
+  "id": "fruit_salad",
+  "title": "Фруктовый салат",
+  "emoji": "🍓",
+  "meals": [
+   "snack",
+   "breakfast"
+  ],
+  "minutes": 10,
+  "tools": [],
+  "styles": [
+   "quick20",
+   "light"
+  ],
+  "diets": [
+   "vegan",
+   "pp"
+  ],
+  "kcal": 180,
+  "protein": 2,
+  "fat": 1,
+  "carbs": 42,
+  "ingredients": [
+   {
+    "key": "apple",
+    "qty": 100
+   },
+   {
+    "key": "banana",
+    "qty": 80
+   },
+   {
+    "key": "berries",
+    "qty": 50
+   },
+   {
+    "key": "lemon",
+    "qty": 5
+   }
+  ],
+  "steps": [
+   "Нарежьте фрукты, сбрызните лимоном, добавьте ягоды."
+  ]
  }
 ]

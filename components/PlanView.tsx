@@ -5,7 +5,7 @@ import { PRODUCT_MAP, shortLabel } from "@/lib/catalog";
 import { storeById } from "@/lib/stores";
 import { DAY_FULL, DAY_SHORT, MEAL_LABEL, MEAL_ORDER } from "@/lib/rules";
 import { load, save, tenge } from "@/lib/client";
-import type { Plan, Recipe } from "@/lib/types";
+import type { BasketLine, Plan, Recipe } from "@/lib/types";
 
 const fmtQty = (qty: number, unit: string) => {
   if (unit === "pcs") return `${Math.round(qty * 10) / 10} шт`;
@@ -15,7 +15,7 @@ const fmtQty = (qty: number, unit: string) => {
 
 export default function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
   const days = useMemo(() => [...new Set(plan.slots.map((s) => s.day))].sort((a, b) => a - b), [plan]);
-  const [tab, setTab] = useState<number | "basket">(days[0] ?? "basket");
+  const [tab, setTab] = useState<number | "basket">("basket");
   const [open, setOpen] = useState<string | null>(null);
   const gotKey = `korzinka-got-${plan.id}`;
   const [got, setGot] = useState<string[]>([]);
@@ -45,6 +45,9 @@ export default function PlanView({ plan, onNew }: { plan: Plan; onNew: () => voi
       /* пользователь закрыл окно */
     }
   };
+
+  const lineByKey = useMemo(() => new Map(plan.basket.lines.map((l) => [l.key, l])), [plan]);
+  const pantryKeys = useMemo(() => new Set(plan.basket.fromPantry.map((x) => x.key)), [plan]);
 
   const byStore = useMemo(() => {
     const m = new Map<string, typeof plan.basket.lines>();
@@ -98,16 +101,18 @@ export default function PlanView({ plan, onNew }: { plan: Plan; onNew: () => voi
           </div>
         )}
 
+        <WhereToBuy plan={plan} onOpen={() => setTab("basket")} />
+
         <div className="tabs" role="tablist">
+          <button className={`tab ${tab === "basket" ? "on" : ""}`} onClick={() => setTab("basket")} role="tab" aria-selected={tab === "basket"}>
+            🛒 Покупки
+          </button>
           {days.map((d) => (
             <button key={d} className={`tab ${tab === d ? "on" : ""}`} onClick={() => setTab(d)} role="tab" aria-selected={tab === d}>
               {DAY_SHORT[d]}
               {p.cookDays.includes(d) ? " 🔥" : ""}
             </button>
           ))}
-          <button className={`tab ${tab === "basket" ? "on" : ""}`} onClick={() => setTab("basket")} role="tab" aria-selected={tab === "basket"}>
-            🛒 Корзина
-          </button>
         </div>
 
         <AnimatePresence mode="wait">
@@ -127,7 +132,7 @@ export default function PlanView({ plan, onNew }: { plan: Plan; onNew: () => voi
                           <span>
                             {l.name}
                             <small>
-                              {l.packs} уп. · нужно {fmtQty(l.need, l.unit)}
+                              {l.packs} × {tenge(l.unitPrice)} за {fmtQty(l.packSize, l.unit)} · нужно {fmtQty(l.need, l.unit)}
                               {l.deal ? " · 🏷️ скидка" : ""}
                             </small>
                           </span>
@@ -165,7 +170,7 @@ export default function PlanView({ plan, onNew }: { plan: Plan; onNew: () => voi
                 <div className="note">{plan.pricesNote}</div>
               </>
             ) : (
-              <DayView plan={plan} day={tab} recipes={recipes} open={open} setOpen={setOpen} />
+              <DayView plan={plan} day={tab} recipes={recipes} open={open} setOpen={setOpen} lineByKey={lineByKey} pantryKeys={pantryKeys} />
             )}
           </motion.div>
         </AnimatePresence>
@@ -188,12 +193,16 @@ function DayView({
   recipes,
   open,
   setOpen,
+  lineByKey,
+  pantryKeys,
 }: {
   plan: Plan;
   day: number;
   recipes: Map<string, Recipe>;
   open: string | null;
   setOpen: (s: string | null) => void;
+  lineByKey: Map<string, BasketLine>;
+  pantryKeys: Set<string>;
 }) {
   const p = plan.profile;
   const slots = plan.slots.filter((s) => s.day === day).sort((a, b) => MEAL_ORDER.indexOf(a.meal) - MEAL_ORDER.indexOf(b.meal));
@@ -207,6 +216,7 @@ function DayView({
         if (!r) return null;
         const id = `${s.day}-${s.meal}`;
         const isOpen = open === id;
+        const cost = dishCost(r, p.portions, lineByKey);
         return (
           <motion.div key={id} className="meal" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
             <button type="button" onClick={() => setOpen(isOpen ? null : id)} style={{ all: "unset", display: "block", width: "100%", cursor: "pointer" }} aria-expanded={isOpen}>
@@ -217,6 +227,7 @@ function DayView({
                   <b>{r.title}</b>
                   <span className="tag">⏱ {r.minutes} мин</span>
                   {p.countCalories && <span className="tag">{r.kcal} ккал</span>}
+                  {s.cooked && cost > 0 && <span className="tag money">≈ {tenge(cost)}</span>}
                   {!s.cooked && <span className="tag left">приготовлено в {DAY_SHORT[s.cookedOn]}</span>}
                   {r.ai && <span className="tag ai">ИИ</span>}
                 </div>
@@ -235,9 +246,23 @@ function DayView({
                   <ul>
                     {r.ingredients.map((ing) => {
                       const prod = PRODUCT_MAP.get(ing.key);
+                      const line = lineByKey.get(ing.key);
+                      const store = line ? storeById(line.storeId) : undefined;
+                      const qty = ing.qty * p.portions;
                       return (
-                        <li key={ing.key}>
-                          {(prod ? shortLabel(prod.name) : undefined) ?? ing.key} — {fmtQty(ing.qty * p.portions, prod?.unit ?? "g")}
+                        <li key={ing.key} className="ing">
+                          <span>
+                            {(prod ? shortLabel(prod.name) : undefined) ?? ing.key} — {fmtQty(qty, prod?.unit ?? "g")}
+                          </span>
+                          <span className="ing-src">
+                            {line ? (
+                              <>
+                                ≈ {tenge(ingCost(line, qty))} · {store?.emoji} {store?.name ?? line.storeId}
+                              </>
+                            ) : pantryKeys.has(ing.key) ? (
+                              "🧺 из дома"
+                            ) : null}
+                          </span>
                         </li>
                       );
                     })}
@@ -256,5 +281,83 @@ function DayView({
         );
       })}
     </>
+  );
+}
+
+/** примерная стоимость того количества, что уходит в блюдо (а не всей упаковки) */
+function ingCost(line: BasketLine, qty: number) {
+  if (!line.packSize) return 0;
+  return Math.max(1, Math.round((line.unitPrice / line.packSize) * qty));
+}
+
+function dishCost(r: Recipe, portions: number, lineByKey: Map<string, BasketLine>) {
+  return r.ingredients.reduce((a, ing) => {
+    const line = lineByKey.get(ing.key);
+    return line ? a + ingCost(line, ing.qty * portions) : a;
+  }, 0);
+}
+
+function WhereToBuy({ plan, onOpen }: { plan: Plan; onOpen: () => void }) {
+  const b = plan.basket;
+  const chosen = plan.profile.stores.length ? plan.profile.stores : Object.keys(b.byStore);
+  const used = Object.entries(b.byStore)
+    .filter(([, t]) => t > 0)
+    .sort((x, y) => y[1] - x[1]);
+  const count = (sid: string) => b.lines.filter((l) => l.storeId === sid).length;
+  const compare = (b.compare ?? []).filter((c) => chosen.includes(c.storeId));
+  const name = (sid: string) => storeById(sid)?.name ?? sid;
+  const best = compare[0];
+  const split = b.strategy === "split" || used.length > 1;
+
+  let why = "";
+  if (compare.length > 1 && best) {
+    const others = compare.slice(1);
+    if (!split) {
+      const diffs = others.map((o) =>
+        o.missing > 0 ? `в ${name(o.storeId)} не хватает ${o.missing} товаров` : `в ${name(o.storeId)} вышло бы на ${tenge(o.total - best.total)} дороже`
+      );
+      why = `Всё выгоднее взять в ${name(best.storeId)}: ${diffs.join(", ")}. Поэтому не гоняю вас по нескольким магазинам.`;
+    } else {
+      const full = compare.find((c) => c.missing === 0);
+      why = full
+        ? `Разложил покупки по магазинам: так дешевле на ${tenge(Math.max(0, full.total - b.total))}, чем брать всё в ${name(full.storeId)}.`
+        : "Разложил покупки по магазинам: ни в одном нет всего списка сразу.";
+    }
+  }
+
+  return (
+    <div className="section">
+      <h3>🏪 Где покупать</h3>
+      {used.map(([sid, total]) => (
+        <div className="store-row" key={sid}>
+          <span className="store-dot" style={{ background: storeById(sid)?.color ?? "var(--mint)" }} />
+          <span style={{ flex: 1 }}>
+            <b>{name(sid)}</b>
+            <small>{count(sid)} товаров из списка</small>
+          </span>
+          <b>{tenge(total)}</b>
+        </div>
+      ))}
+      {compare.length > 1 && (
+        <div className="store-compare">
+          <small>Если брать всю корзину в одном магазине:</small>
+          {compare.map((c) => (
+            <div key={c.storeId} className="store-compare-row">
+              <span>
+                {storeById(c.storeId)?.emoji} {name(c.storeId)}
+              </span>
+              <span>
+                {tenge(c.total)}
+                {c.missing > 0 ? ` · нет ${c.missing}` : ""}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+      {why && <p className="store-why">{why}</p>}
+      <button className="btn ghost small" onClick={onOpen}>
+        Открыть список покупок
+      </button>
+    </div>
   );
 }

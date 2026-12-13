@@ -174,3 +174,17 @@ input { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
+
+/* где покупать и цены */
+.store-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.store-row + .store-row { border-top: 1px solid var(--line); }
+.store-row small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.store-dot { width: 12px; height: 12px; border-radius: 99px; flex: none; }
+.store-compare { margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: var(--bg); font-size: 14px; }
+.store-compare small { color: var(--muted); font-size: 12px; display: block; margin-bottom: 4px; }
+.store-compare-row { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+.store-why { margin: 10px 0 12px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.btn.small { padding: 11px; font-size: 15px; border-radius: 14px; }
+.tag.money { background: var(--mint-soft); color: var(--mint-dark); }
+.meal-body li.ing { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+.ing-src { margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; }
