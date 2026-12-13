@@ -1,6 +1,9 @@
 import { matchProductKey, parseQty } from "./adapters/arbuz";
 import { PRODUCT_MAP } from "./catalog";
 import type { StorePrice } from "./types";
+import tls from "node:tls";
+import https from "node:https";
+import { X509Certificate } from "node:crypto";
 
 /**
  * Чтение фискальных чеков Казахстана по ссылке из QR-кода.
@@ -81,27 +84,86 @@ export function parseT(t: string | null): string | undefined {
 
 const UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Mobile Safari/537.36";
 
+/**
+ * Некоторые сайты ОФД отдают неполную цепочку сертификатов (без промежуточного).
+ * Браузеры в таком случае сами скачивают промежуточный сертификат по адресу из поля AIA, Node этого не делает.
+ * Делаем так же: читаем адрес из сертификата сайта (ничего не отправляя), скачиваем промежуточный сертификат
+ * и повторяем запрос с полной проверкой цепочки до доверенных корневых сертификатов.
+ */
+const extraCa = new Map<string, string>();
+
+function issuerUrl(host: string): Promise<string | undefined> {
+  return new Promise((resolve) => {
+    const s = tls.connect({ host, port: 443, servername: host, rejectUnauthorized: false }, () => {
+      const c = s.getPeerCertificate();
+      s.end();
+      const ia = (c.infoAccess as Record<string, string[]> | undefined)?.["CA Issuers - URI"]?.[0];
+      resolve(ia);
+    });
+    s.setTimeout(8000, () => (s.destroy(), resolve(undefined)));
+    s.on("error", () => resolve(undefined));
+  });
+}
+
+async function intermediateFor(host: string): Promise<string | undefined> {
+  if (extraCa.has(host)) return extraCa.get(host);
+  const url = await issuerUrl(host);
+  if (!url || !/^https?:\/\//.test(url)) return undefined;
+  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+  if (!res.ok) return undefined;
+  const buf = Buffer.from(await res.arrayBuffer());
+  const pem = new X509Certificate(buf).toString();
+  extraCa.set(host, pem);
+  return pem;
+}
+
+function httpsGet(url: string, headers: Record<string, string>, ca?: string): Promise<{ status: number; location?: string; type: string; text: string }> {
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      url,
+      { method: "GET", headers: { ...headers, "accept-encoding": "identity" }, ca: ca ? [...tls.rootCertificates, ca] : undefined, timeout: 12000 },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on("data", (c: Buffer) => chunks.push(c));
+        res.on("end", () =>
+          resolve({ status: res.statusCode ?? 0, location: res.headers.location, type: String(res.headers["content-type"] ?? ""), text: Buffer.concat(chunks).toString("utf8") })
+        );
+        res.on("error", reject);
+      }
+    );
+    req.on("timeout", () => req.destroy(Object.assign(new Error("timeout"), { code: "TIMEOUT" })));
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+const CHAIN_ERRORS = new Set(["UNABLE_TO_VERIFY_LEAF_SIGNATURE", "UNABLE_TO_GET_ISSUER_CERT_LOCALLY", "UNABLE_TO_GET_ISSUER_CERT"]);
+
 async function get(url: string, headers: Record<string, string> = {}, hops = 0): Promise<{ url: string; text: string; type: string }> {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 12000);
+  const host = new URL(url).hostname;
+  const h = { "user-agent": UA, "accept-language": "ru", ...headers };
+  let res: Awaited<ReturnType<typeof httpsGet>>;
   try {
-    const res = await fetch(url, { headers: { "user-agent": UA, "accept-language": "ru", ...headers }, redirect: "manual", signal: ctrl.signal, cache: "no-store" });
-    if (res.status >= 300 && res.status < 400) {
-      const loc = res.headers.get("location");
-      if (!loc || hops > 3) throw new Error("сайт чека перенаправил слишком много раз");
-      const next = new URL(loc, url);
-      if (!RECEIPT_HOSTS.includes(next.hostname)) throw new Error(`сайт чека перенаправил на ${next.hostname}`);
-      return get(next.toString(), headers, hops + 1);
-    }
-    if (!res.ok) throw new Error(`сайт чека ответил ${res.status}`);
-    return { url, text: await res.text(), type: res.headers.get("content-type") ?? "" };
+    res = await httpsGet(url, h, extraCa.get(host));
   } catch (e) {
-    const err = e as Error & { cause?: { code?: string; message?: string } };
-    if (err.message === "fetch failed" && err.cause) err.message = `не удалось связаться с сайтом (${err.cause.code ?? err.cause.message ?? "сеть"})`;
-    throw new Error(err.name === "AbortError" ? "сайт чека не ответил за 12 секунд" : err.message);
-  } finally {
-    clearTimeout(timer);
+    const code = (e as { code?: string }).code ?? "";
+    if (!CHAIN_ERRORS.has(code)) throw new Error(code === "TIMEOUT" ? "сайт чека не ответил за 12 секунд" : `не удалось связаться с сайтом чека (${code || (e as Error).message})`);
+    const ca = await intermediateFor(host).catch(() => undefined);
+    if (!ca) throw new Error(`у сайта чека неполный сертификат, и недостающую часть скачать не удалось (${code})`);
+    try {
+      res = await httpsGet(url, h, ca);
+    } catch (e2) {
+      throw new Error(`не удалось проверить сертификат сайта чека (${(e2 as { code?: string }).code ?? (e2 as Error).message})`);
+    }
   }
+  if (res.status >= 300 && res.status < 400) {
+    if (!res.location || hops > 3) throw new Error("сайт чека перенаправил слишком много раз");
+    const next = new URL(res.location, url);
+    if (!RECEIPT_HOSTS.includes(next.hostname) || next.protocol !== "https:") throw new Error(`сайт чека перенаправил на ${next.hostname}`);
+    return get(next.toString(), headers, hops + 1);
+  }
+  if (res.status < 200 || res.status >= 300) throw new Error(`сайт чека ответил ${res.status}`);
+  return { url, text: res.text, type: res.type };
 }
 
 type Raw = Record<string, unknown>;
