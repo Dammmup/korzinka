@@ -96,7 +96,8 @@ async function get(url: string, headers: Record<string, string> = {}, hops = 0):
     if (!res.ok) throw new Error(`сайт чека ответил ${res.status}`);
     return { url, text: await res.text(), type: res.headers.get("content-type") ?? "" };
   } catch (e) {
-    const err = e as Error;
+    const err = e as Error & { cause?: { code?: string; message?: string } };
+    if (err.message === "fetch failed" && err.cause) err.message = `не удалось связаться с сайтом (${err.cause.code ?? err.cause.message ?? "сеть"})`;
     throw new Error(err.name === "AbortError" ? "сайт чека не ответил за 12 секунд" : err.message);
   } finally {
     clearTimeout(timer);

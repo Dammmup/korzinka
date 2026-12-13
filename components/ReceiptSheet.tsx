@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { PRODUCT_MAP, shortLabel } from "@/lib/catalog";
 import { STORES, storeById } from "@/lib/stores";
@@ -194,7 +195,11 @@ export default function ReceiptSheet({ open, onClose, onSaved, defaultStore }: {
   const matched = receipt?.items.filter((i) => i.productKey) ?? [];
   const other = receipt?.items.filter((i) => !i.productKey) ?? [];
 
-  return (
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+  // лист рисуется в body: у родителей есть анимации с transform, внутри них position: fixed не работает
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div className="sheet-back" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => (stopCamera(), onClose())}>
@@ -344,6 +349,7 @@ export default function ReceiptSheet({ open, onClose, onSaved, defaultStore }: {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

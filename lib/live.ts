@@ -33,19 +33,20 @@ export interface LiveResult {
 const urls = (env: string | undefined, def: string[], host: RegExp) =>
   (env ? env.split(",") : def).map((u) => u.trim()).filter((u) => host.test(u));
 
-async function getJson(url: string): Promise<unknown> {
+async function getJson(url: string, auth?: string): Promise<unknown> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 8000);
   try {
     const res = await fetch(url, {
-      headers: { accept: "application/json", "accept-language": "ru" },
+      headers: { accept: "application/json", "accept-language": "ru", ...(auth ? { authorization: `Bearer ${auth}` } : {}) },
       signal: ctrl.signal,
       next: { revalidate: REVALIDATE, tags: ["live-prices"] },
     });
     if (!res.ok) throw new Error(`магазин ответил ${res.status}`);
     return await res.json();
   } catch (e) {
-    const err = e as Error;
+    const err = e as Error & { cause?: { code?: string; message?: string } };
+    if (err.message === "fetch failed" && err.cause) err.message = `не удалось связаться с сайтом (${err.cause.code ?? err.cause.message ?? "сеть"})`;
     throw new Error(err.name === "AbortError" ? "магазин не ответил за 8 секунд" : err.message);
   } finally {
     clearTimeout(t);
@@ -103,13 +104,17 @@ async function loadArbuz(): Promise<LiveResult> {
   const checkedAt = new Date().toISOString();
   const list = urls(process.env.ARBUZ_SOURCE_URLS, DEFAULT_ARBUZ, /^https:\/\/arbuz\.kz\//);
   try {
-    const items = (await Promise.all(list.map(getJson))).flatMap((j) => parseArbuzProducts(j));
+    // Arbuz отвечает 401 без токена. Токен владелец задаёт сам в Vercel: ARBUZ_TOKEN
+    const token = process.env.ARBUZ_TOKEN?.replace(/^Bearer\s+/i, "").trim();
+    const items = (await Promise.all(list.map((u) => getJson(u, token)))).flatMap((j) => parseArbuzProducts(j));
     const r = arbuzToResult(items, "arbuz");
     const prices = r.prices.map((p) => ({ ...p, source: "live" as const }));
     const deals = r.deals.map((d) => ({ ...d, source: "live" as const }));
     return { prices, deals, status: [{ storeId: "arbuz", ok: items.length > 0, items: items.length, matched: prices.length, deals: deals.length, checkedAt, error: items.length ? undefined : "в ответе нет товаров" }] };
   } catch (e) {
-    return { prices: [], deals: [], status: [{ storeId: "arbuz", ok: false, items: 0, matched: 0, deals: 0, error: (e as Error).message, checkedAt }] };
+    const msg = (e as Error).message;
+    const error = /401|403/.test(msg) ? `${msg}: Arbuz пускает только с токеном (ARBUZ_TOKEN в Vercel)` : msg;
+    return { prices: [], deals: [], status: [{ storeId: "arbuz", ok: false, items: 0, matched: 0, deals: 0, error, checkedAt }] };
   }
 }
 
@@ -117,7 +122,7 @@ async function loadGalmart(): Promise<LiveResult> {
   const checkedAt = new Date().toISOString();
   const list = urls(process.env.GALMART_SOURCE_URLS, DEFAULT_GALMART, /^https:\/\/galmart\.kz\//);
   try {
-    const found = (await Promise.all(list.map(getJson))).flatMap((j) => findProductLike(j));
+    const found = (await Promise.all(list.map((u) => getJson(u)))).flatMap((j) => findProductLike(j));
     const r = genericToResult(found, "galmart");
     return { ...r, status: [{ storeId: "galmart", ok: found.length > 0, items: found.length, matched: r.prices.length, deals: r.deals.length, checkedAt, error: found.length ? undefined : "в ответе нет товаров с ценой" }] };
   } catch (e) {
