@@ -32,3 +32,16 @@ export async function POST(req: Request) {
     return Response.json({ error: (e as Error).message }, { status: 422 });
   }
 }
+
+/** GET ?url=… — то же чтение чека, удобно проверить ссылку в браузере */
+export async function GET(req: Request) {
+  if (!rateLimit(req, 20)) return Response.json({ error: "Слишком много чеков подряд, попробуйте через минуту" }, { status: 429 });
+  const url = new URL(req.url).searchParams.get("url") ?? "";
+  if (!url || url.length > 600) return Response.json({ error: "Нужна ссылка из QR-кода чека: ?url=…" }, { status: 400 });
+  try {
+    const receipt = await readReceipt(url);
+    return Response.json({ receipt, prices: receiptToPrices(receipt, receipt.storeId ?? "") });
+  } catch (e) {
+    return Response.json({ error: (e as Error).message }, { status: 422 });
+  }
+}
