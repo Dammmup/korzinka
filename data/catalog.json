@@ -1,0 +1,1085 @@
+{
+ "updatedAt": "2026-12-13",
+ "source": "estimate",
+ "note": "Примерные цены по Алматы, собраны вручную как стартовый справочник. Не являются ценами конкретного магазина.",
+ "products": [
+  {
+   "key": "eggs",
+   "name": "Яйца куриные С1, 10 шт",
+   "category": "Молочное и яйца",
+   "packSize": 10,
+   "unit": "pcs",
+   "price": 900,
+   "allergens": [
+    "eggs"
+   ],
+   "dislikes": [],
+   "vegan": false,
+   "kind": "egg"
+  },
+  {
+   "key": "milk",
+   "name": "Молоко 2,5%, 1 л",
+   "category": "Молочное и яйца",
+   "packSize": 1000,
+   "unit": "ml",
+   "price": 620,
+   "allergens": [
+    "lactose"
+   ],
+   "dislikes": [],
+   "vegan": false,
+   "kind": "dairy"
+  },
+  {
+   "key": "kefir",
+   "name": "Кефир 2,5%, 1 л",
+   "category": "Молочное и яйца",
+   "packSize": 1000,
+   "unit": "ml",
+   "price": 650,
+   "allergens": [
+    "lactose"
+   ],
+   "dislikes": [],
+   "vegan": false,
+   "kind": "dairy"
+  },
+  {
+   "key": "butter",
+   "name": "Масло сливочное 82%, 180 г",
+   "category": "Молочное и яйца",
+   "packSize": 180,
+   "unit": "g",
+   "price": 1350,
+   "allergens": [
+    "lactose"
+   ],
+   "dislikes": [
+    "жир"
+   ],
+   "vegan": false,
+   "kind": "dairy"
+  },
+  {
+   "key": "cheese",
+   "name": "Сыр полутвёрдый, 200 г",
+   "category": "Молочное и яйца",
+   "packSize": 200,
+   "unit": "g",
+   "price": 1500,
+   "allergens": [
+    "lactose"
+   ],
+   "dislikes": [],
+   "vegan": false,
+   "kind": "dairy"
+  },
+  {
+   "key": "tvorog",
+   "name": "Творог 5%, 200 г",
+   "category": "Молочное и яйца",
+   "packSize": 200,
+   "unit": "g",
+   "price": 700,
+   "allergens": [
+    "lactose"
+   ],
+   "dislikes": [],
+   "vegan": false,
+   "kind": "dairy"
+  },
+  {
+   "key": "smetana",
+   "name": "Сметана 15%, 300 г",
+   "category": "Молочное и яйца",
+   "packSize": 300,
+   "unit": "g",
+   "price": 650,
+   "allergens": [
+    "lactose"
+   ],
+   "dislikes": [],
+   "vegan": false,
+   "kind": "dairy"
+  },
+  {
+   "key": "yogurt",
+   "name": "Йогурт натуральный, 300 г",
+   "category": "Молочное и яйца",
+   "packSize": 300,
+   "unit": "g",
+   "price": 700,
+   "allergens": [
+    "lactose"
+   ],
+   "dislikes": [],
+   "vegan": false,
+   "kind": "dairy"
+  },
+  {
+   "key": "cream",
+   "name": "Сливки 10%, 500 мл",
+   "category": "Молочное и яйца",
+   "packSize": 500,
+   "unit": "ml",
+   "price": 950,
+   "allergens": [
+    "lactose"
+   ],
+   "dislikes": [
+    "жир"
+   ],
+   "vegan": false,
+   "kind": "dairy"
+  },
+  {
+   "key": "mozzarella",
+   "name": "Моцарелла, 125 г",
+   "category": "Молочное и яйца",
+   "packSize": 125,
+   "unit": "g",
+   "price": 900,
+   "allergens": [
+    "lactose"
+   ],
+   "dislikes": [],
+   "vegan": false,
+   "kind": "dairy"
+  },
+  {
+   "key": "feta",
+   "name": "Брынза, 250 г",
+   "category": "Молочное и яйца",
+   "packSize": 250,
+   "unit": "g",
+   "price": 1200,
+   "allergens": [
+    "lactose"
+   ],
+   "dislikes": [],
+   "vegan": false,
+   "kind": "dairy"
+  },
+  {
+   "key": "chicken_fillet",
+   "name": "Филе куриное, 1 кг",
+   "category": "Мясо и птица",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 2900,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": false,
+   "kind": "meat"
+  },
+  {
+   "key": "chicken_thigh",
+   "name": "Бёдра куриные, 1 кг",
+   "category": "Мясо и птица",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 1900,
+   "allergens": [],
+   "dislikes": [
+    "кости",
+    "жир"
+   ],
+   "vegan": false,
+   "kind": "meat"
+  },
+  {
+   "key": "chicken_whole",
+   "name": "Курица целая, 1 кг",
+   "category": "Мясо и птица",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 1700,
+   "allergens": [],
+   "dislikes": [
+    "кости",
+    "жир"
+   ],
+   "vegan": false,
+   "kind": "meat"
+  },
+  {
+   "key": "turkey",
+   "name": "Филе индейки, 1 кг",
+   "category": "Мясо и птица",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 3900,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": false,
+   "kind": "meat"
+  },
+  {
+   "key": "beef",
+   "name": "Говядина мякоть, 1 кг",
+   "category": "Мясо и птица",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 4800,
+   "allergens": [],
+   "dislikes": [
+    "жилки"
+   ],
+   "vegan": false,
+   "kind": "meat"
+  },
+  {
+   "key": "beef_ground",
+   "name": "Фарш говяжий, 1 кг",
+   "category": "Мясо и птица",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 4300,
+   "allergens": [],
+   "dislikes": [
+    "жир"
+   ],
+   "vegan": false,
+   "kind": "meat"
+  },
+  {
+   "key": "lamb",
+   "name": "Баранина, 1 кг",
+   "category": "Мясо и птица",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 5200,
+   "allergens": [],
+   "dislikes": [
+    "жир",
+    "кости"
+   ],
+   "vegan": false,
+   "kind": "meat"
+  },
+  {
+   "key": "sausages",
+   "name": "Сосиски молочные, 450 г",
+   "category": "Мясо и птица",
+   "packSize": 450,
+   "unit": "g",
+   "price": 1700,
+   "allergens": [
+    "lactose"
+   ],
+   "dislikes": [
+    "жир"
+   ],
+   "vegan": false,
+   "kind": "meat"
+  },
+  {
+   "key": "hake",
+   "name": "Хек мороженый, 1 кг",
+   "category": "Рыба",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 2600,
+   "allergens": [
+    "fish"
+   ],
+   "dislikes": [
+    "кости"
+   ],
+   "vegan": false,
+   "kind": "fish"
+  },
+  {
+   "key": "salmon",
+   "name": "Сёмга, 1 кг",
+   "category": "Рыба",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 9500,
+   "allergens": [
+    "fish"
+   ],
+   "dislikes": [],
+   "vegan": false,
+   "kind": "fish"
+  },
+  {
+   "key": "tuna_can",
+   "name": "Тунец консервированный, 185 г",
+   "category": "Рыба",
+   "packSize": 185,
+   "unit": "g",
+   "price": 1100,
+   "allergens": [
+    "fish"
+   ],
+   "dislikes": [],
+   "vegan": false,
+   "kind": "fish"
+  },
+  {
+   "key": "shrimp",
+   "name": "Креветки очищенные, 500 г",
+   "category": "Рыба",
+   "packSize": 500,
+   "unit": "g",
+   "price": 3500,
+   "allergens": [
+    "seafood"
+   ],
+   "dislikes": [],
+   "vegan": false,
+   "kind": "fish"
+  },
+  {
+   "key": "potato",
+   "name": "Картофель, 1 кг",
+   "category": "Овощи и фрукты",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 280,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "onion",
+   "name": "Лук репчатый, 1 кг",
+   "category": "Овощи и фрукты",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 220,
+   "allergens": [],
+   "dislikes": [
+    "лук"
+   ],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "carrot",
+   "name": "Морковь, 1 кг",
+   "category": "Овощи и фрукты",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 250,
+   "allergens": [],
+   "dislikes": [
+    "морковка"
+   ],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "cabbage",
+   "name": "Капуста белокочанная, 1 кг",
+   "category": "Овощи и фрукты",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 220,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "beet",
+   "name": "Свёкла, 1 кг",
+   "category": "Овощи и фрукты",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 250,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "tomato",
+   "name": "Помидоры, 1 кг",
+   "category": "Овощи и фрукты",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 1300,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "cucumber",
+   "name": "Огурцы, 1 кг",
+   "category": "Овощи и фрукты",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 1100,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "bell_pepper",
+   "name": "Перец болгарский, 1 кг",
+   "category": "Овощи и фрукты",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 1800,
+   "allergens": [],
+   "dislikes": [
+    "перец"
+   ],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "zucchini",
+   "name": "Кабачки, 1 кг",
+   "category": "Овощи и фрукты",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 900,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "eggplant",
+   "name": "Баклажаны, 1 кг",
+   "category": "Овощи и фрукты",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 1100,
+   "allergens": [],
+   "dislikes": [
+    "горькое"
+   ],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "pumpkin",
+   "name": "Тыква, 1 кг",
+   "category": "Овощи и фрукты",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 400,
+   "allergens": [],
+   "dislikes": [
+    "сладкое"
+   ],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "garlic",
+   "name": "Чеснок, 100 г",
+   "category": "Овощи и фрукты",
+   "packSize": 100,
+   "unit": "g",
+   "price": 250,
+   "allergens": [],
+   "dislikes": [
+    "острое"
+   ],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "greens",
+   "name": "Зелень (укроп, петрушка), пучок 50 г",
+   "category": "Овощи и фрукты",
+   "packSize": 50,
+   "unit": "g",
+   "price": 200,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "lettuce",
+   "name": "Салат листовой, 150 г",
+   "category": "Овощи и фрукты",
+   "packSize": 150,
+   "unit": "g",
+   "price": 600,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "mushrooms",
+   "name": "Шампиньоны, 500 г",
+   "category": "Овощи и фрукты",
+   "packSize": 500,
+   "unit": "g",
+   "price": 1100,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "broccoli",
+   "name": "Брокколи замороженная, 400 г",
+   "category": "Овощи и фрукты",
+   "packSize": 400,
+   "unit": "g",
+   "price": 1100,
+   "allergens": [],
+   "dislikes": [
+    "горькое"
+   ],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "spinach",
+   "name": "Шпинат замороженный, 400 г",
+   "category": "Овощи и фрукты",
+   "packSize": 400,
+   "unit": "g",
+   "price": 900,
+   "allergens": [],
+   "dislikes": [
+    "горькое"
+   ],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "veg_mix",
+   "name": "Овощная смесь замороженная, 400 г",
+   "category": "Овощи и фрукты",
+   "packSize": 400,
+   "unit": "g",
+   "price": 800,
+   "allergens": [],
+   "dislikes": [
+    "морковка",
+    "перец"
+   ],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "chili",
+   "name": "Перец чили, 100 г",
+   "category": "Овощи и фрукты",
+   "packSize": 100,
+   "unit": "g",
+   "price": 400,
+   "allergens": [],
+   "dislikes": [
+    "острое",
+    "перец"
+   ],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "apple",
+   "name": "Яблоки, 1 кг",
+   "category": "Овощи и фрукты",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 700,
+   "allergens": [],
+   "dislikes": [
+    "сладкое"
+   ],
+   "vegan": true,
+   "kind": "fruit"
+  },
+  {
+   "key": "banana",
+   "name": "Бананы, 1 кг",
+   "category": "Овощи и фрукты",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 900,
+   "allergens": [],
+   "dislikes": [
+    "сладкое"
+   ],
+   "vegan": true,
+   "kind": "fruit"
+  },
+  {
+   "key": "lemon",
+   "name": "Лимоны, 1 кг",
+   "category": "Овощи и фрукты",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 1500,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "fruit"
+  },
+  {
+   "key": "berries",
+   "name": "Ягоды замороженные, 300 г",
+   "category": "Овощи и фрукты",
+   "packSize": 300,
+   "unit": "g",
+   "price": 1100,
+   "allergens": [],
+   "dislikes": [
+    "сладкое"
+   ],
+   "vegan": true,
+   "kind": "fruit"
+  },
+  {
+   "key": "avocado",
+   "name": "Авокадо, 1 шт",
+   "category": "Овощи и фрукты",
+   "packSize": 1,
+   "unit": "pcs",
+   "price": 550,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "fruit"
+  },
+  {
+   "key": "rice",
+   "name": "Рис длиннозёрный, 900 г",
+   "category": "Крупы и макароны",
+   "packSize": 900,
+   "unit": "g",
+   "price": 750,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "grain"
+  },
+  {
+   "key": "buckwheat",
+   "name": "Гречка, 900 г",
+   "category": "Крупы и макароны",
+   "packSize": 900,
+   "unit": "g",
+   "price": 650,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "grain"
+  },
+  {
+   "key": "oats",
+   "name": "Овсяные хлопья, 500 г",
+   "category": "Крупы и макароны",
+   "packSize": 500,
+   "unit": "g",
+   "price": 450,
+   "allergens": [
+    "gluten"
+   ],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "grain"
+  },
+  {
+   "key": "pasta",
+   "name": "Макароны, 450 г",
+   "category": "Крупы и макароны",
+   "packSize": 450,
+   "unit": "g",
+   "price": 500,
+   "allergens": [
+    "gluten"
+   ],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "grain"
+  },
+  {
+   "key": "spaghetti",
+   "name": "Спагетти, 450 г",
+   "category": "Крупы и макароны",
+   "packSize": 450,
+   "unit": "g",
+   "price": 600,
+   "allergens": [
+    "gluten"
+   ],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "grain"
+  },
+  {
+   "key": "bulgur",
+   "name": "Булгур, 500 г",
+   "category": "Крупы и макароны",
+   "packSize": 500,
+   "unit": "g",
+   "price": 650,
+   "allergens": [
+    "gluten"
+   ],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "grain"
+  },
+  {
+   "key": "lentils",
+   "name": "Чечевица красная, 500 г",
+   "category": "Крупы и макароны",
+   "packSize": 500,
+   "unit": "g",
+   "price": 700,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "legume"
+  },
+  {
+   "key": "chickpeas",
+   "name": "Нут, 500 г",
+   "category": "Крупы и макароны",
+   "packSize": 500,
+   "unit": "g",
+   "price": 800,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "legume"
+  },
+  {
+   "key": "beans_can",
+   "name": "Фасоль консервированная, 400 г",
+   "category": "Консервы и соусы",
+   "packSize": 400,
+   "unit": "g",
+   "price": 550,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "legume"
+  },
+  {
+   "key": "corn_can",
+   "name": "Кукуруза консервированная, 340 г",
+   "category": "Консервы и соусы",
+   "packSize": 340,
+   "unit": "g",
+   "price": 600,
+   "allergens": [],
+   "dislikes": [
+    "сладкое"
+   ],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "peas_can",
+   "name": "Горошек консервированный, 400 г",
+   "category": "Консервы и соусы",
+   "packSize": 400,
+   "unit": "g",
+   "price": 550,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "veg"
+  },
+  {
+   "key": "tomato_paste",
+   "name": "Томатная паста, 270 г",
+   "category": "Консервы и соусы",
+   "packSize": 270,
+   "unit": "g",
+   "price": 450,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "sauce"
+  },
+  {
+   "key": "soy_sauce",
+   "name": "Соевый соус, 150 мл",
+   "category": "Консервы и соусы",
+   "packSize": 150,
+   "unit": "ml",
+   "price": 600,
+   "allergens": [
+    "soy",
+    "gluten"
+   ],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "sauce"
+  },
+  {
+   "key": "coconut_milk",
+   "name": "Кокосовое молоко, 400 мл",
+   "category": "Консервы и соусы",
+   "packSize": 400,
+   "unit": "ml",
+   "price": 1100,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "sauce"
+  },
+  {
+   "key": "mayo",
+   "name": "Майонез, 400 г",
+   "category": "Консервы и соусы",
+   "packSize": 400,
+   "unit": "g",
+   "price": 900,
+   "allergens": [
+    "eggs"
+   ],
+   "dislikes": [
+    "жир"
+   ],
+   "vegan": false,
+   "kind": "sauce"
+  },
+  {
+   "key": "bread",
+   "name": "Хлеб пшеничный, 500 г",
+   "category": "Хлеб",
+   "packSize": 500,
+   "unit": "g",
+   "price": 250,
+   "allergens": [
+    "gluten"
+   ],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "bread"
+  },
+  {
+   "key": "bread_whole",
+   "name": "Хлеб цельнозерновой, 400 г",
+   "category": "Хлеб",
+   "packSize": 400,
+   "unit": "g",
+   "price": 550,
+   "allergens": [
+    "gluten"
+   ],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "bread"
+  },
+  {
+   "key": "lavash",
+   "name": "Лаваш тонкий, 300 г",
+   "category": "Хлеб",
+   "packSize": 300,
+   "unit": "g",
+   "price": 350,
+   "allergens": [
+    "gluten"
+   ],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "bread"
+  },
+  {
+   "key": "tortilla",
+   "name": "Тортильи пшеничные, 6 шт",
+   "category": "Хлеб",
+   "packSize": 6,
+   "unit": "pcs",
+   "price": 900,
+   "allergens": [
+    "gluten"
+   ],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "bread"
+  },
+  {
+   "key": "flour",
+   "name": "Мука пшеничная, 1 кг",
+   "category": "Бакалея",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 350,
+   "allergens": [
+    "gluten"
+   ],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "grain"
+  },
+  {
+   "key": "sugar",
+   "name": "Сахар, 1 кг",
+   "category": "Бакалея",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 550,
+   "allergens": [],
+   "dislikes": [
+    "сладкое"
+   ],
+   "vegan": true,
+   "kind": "pantry"
+  },
+  {
+   "key": "salt",
+   "name": "Соль, 1 кг",
+   "category": "Бакалея",
+   "packSize": 1000,
+   "unit": "g",
+   "price": 150,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "pantry"
+  },
+  {
+   "key": "oil",
+   "name": "Масло подсолнечное, 1 л",
+   "category": "Бакалея",
+   "packSize": 1000,
+   "unit": "ml",
+   "price": 900,
+   "allergens": [],
+   "dislikes": [
+    "жир"
+   ],
+   "vegan": true,
+   "kind": "pantry"
+  },
+  {
+   "key": "olive_oil",
+   "name": "Масло оливковое, 500 мл",
+   "category": "Бакалея",
+   "packSize": 500,
+   "unit": "ml",
+   "price": 3200,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "pantry"
+  },
+  {
+   "key": "honey",
+   "name": "Мёд, 500 г",
+   "category": "Бакалея",
+   "packSize": 500,
+   "unit": "g",
+   "price": 2200,
+   "allergens": [],
+   "dislikes": [
+    "сладкое"
+   ],
+   "vegan": true,
+   "kind": "pantry"
+  },
+  {
+   "key": "spices",
+   "name": "Специи (смесь), 50 г",
+   "category": "Бакалея",
+   "packSize": 50,
+   "unit": "g",
+   "price": 350,
+   "allergens": [],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "pantry"
+  },
+  {
+   "key": "paprika",
+   "name": "Паприка, 50 г",
+   "category": "Бакалея",
+   "packSize": 50,
+   "unit": "g",
+   "price": 350,
+   "allergens": [],
+   "dislikes": [
+    "перец"
+   ],
+   "vegan": true,
+   "kind": "pantry"
+  },
+  {
+   "key": "black_pepper",
+   "name": "Перец чёрный молотый, 50 г",
+   "category": "Бакалея",
+   "packSize": 50,
+   "unit": "g",
+   "price": 300,
+   "allergens": [],
+   "dislikes": [
+    "перец",
+    "острое"
+   ],
+   "vegan": true,
+   "kind": "pantry"
+  },
+  {
+   "key": "walnuts",
+   "name": "Грецкие орехи, 200 г",
+   "category": "Бакалея",
+   "packSize": 200,
+   "unit": "g",
+   "price": 1400,
+   "allergens": [
+    "nuts"
+   ],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "nuts"
+  },
+  {
+   "key": "sesame",
+   "name": "Кунжут, 100 г",
+   "category": "Бакалея",
+   "packSize": 100,
+   "unit": "g",
+   "price": 400,
+   "allergens": [
+    "sesame"
+   ],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "nuts"
+  },
+  {
+   "key": "tofu",
+   "name": "Тофу, 300 г",
+   "category": "Бакалея",
+   "packSize": 300,
+   "unit": "g",
+   "price": 1300,
+   "allergens": [
+    "soy"
+   ],
+   "dislikes": [],
+   "vegan": true,
+   "kind": "legume"
+  },
+  {
+   "key": "dark_choc",
+   "name": "Шоколад горький, 90 г",
+   "category": "Бакалея",
+   "packSize": 90,
+   "unit": "g",
+   "price": 800,
+   "allergens": [
+    "lactose"
+   ],
+   "dislikes": [
+    "горькое",
+    "сладкое"
+   ],
+   "vegan": false,
+   "kind": "pantry"
+  }
+ ]
+}
