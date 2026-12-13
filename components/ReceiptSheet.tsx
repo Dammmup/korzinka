@@ -180,7 +180,7 @@ export default function ReceiptSheet({ open, onClose, onSaved, defaultStore }: {
     setSaved(next);
     // если подключена база, цены сохранятся и там
     fetch("/api/receipt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ save: true, storeId: store, prices: list }) }).catch(() => {});
-    setDone(`Сохранил ${list.length} цен ${storeById(store)?.name ?? ""}.`);
+    setDone(`Сохранил ${list.length} ${pl(list.length, "цену", "цены", "цен")} ${storeById(store)?.name ?? ""}.`);
     setMode("menu");
     onSaved?.();
   };
@@ -243,7 +243,7 @@ export default function ReceiptSheet({ open, onClose, onSaved, defaultStore }: {
                         <span>
                           {storeById(r.storeId)?.emoji} <b>{storeById(r.storeId)?.name}</b> · {fmtDate(r.date)}
                           <small>
-                            {r.prices.length} цен из {r.itemCount} строк{r.total ? ` · чек на ${tenge(r.total)}` : ""}
+                            {r.prices.length} {pl(r.prices.length, "цена", "цены", "цен")} из {r.itemCount} {pl(r.itemCount, "строки", "строк", "строк")}{r.total ? ` · чек на ${tenge(r.total)}` : ""}
                           </small>
                         </span>
                         <button className="sheet-x" onClick={() => remove(r.id)} aria-label="Удалить чек">
@@ -307,7 +307,7 @@ export default function ReceiptSheet({ open, onClose, onSaved, defaultStore }: {
               <>
                 <p className="sheet-p">
                   Чек от {fmtDate(receipt.date)}
-                  {receipt.total ? ` на ${tenge(receipt.total)}` : ""}, {receipt.items.length} строк. {receipt.seller ? `Продавец: ${receipt.seller}.` : ""}
+                  {receipt.total ? ` на ${tenge(receipt.total)}` : ""}, {receipt.items.length} {pl(receipt.items.length, "строка", "строки", "строк")}. {receipt.seller ? `Продавец: ${receipt.seller}.` : ""}
                 </p>
                 {receipt.date && Date.now() - Date.parse(receipt.date) > 90 * 86400000 && (
                   <div className="note warn" style={{ marginBottom: 10 }}>
@@ -324,7 +324,7 @@ export default function ReceiptSheet({ open, onClose, onSaved, defaultStore }: {
                 </div>
                 {matched.length > 0 ? (
                   <div className="receipts">
-                    <small>Узнал {matched.length} продуктов для рецептов:</small>
+                    <small>Узнал {matched.length} {pl(matched.length, "продукт", "продукта", "продуктов")} для рецептов:</small>
                     {matched.map((it, i) => {
                       const prod = PRODUCT_MAP.get(it.productKey!);
                       return (
@@ -332,7 +332,7 @@ export default function ReceiptSheet({ open, onClose, onSaved, defaultStore }: {
                           <span>
                             {it.name}
                             <small>
-                              {tenge(it.price)} × {it.qty} {it.unit} → {shortLabel(prod?.name ?? "")} {tenge(it.packPrice!)}
+                              {tenge(it.price)} × {it.qty}{it.unit ? ` ${it.unit}` : ""} → {shortLabel(prod?.name ?? "")} {tenge(it.packPrice!)}
                             </small>
                           </span>
                         </div>
@@ -342,9 +342,9 @@ export default function ReceiptSheet({ open, onClose, onSaved, defaultStore }: {
                 ) : (
                   <div className="note warn">В этом чеке нет продуктов, которые я использую в рецептах.</div>
                 )}
-                {other.length > 0 && <p className="sheet-p muted">Ещё {other.length} строк не про продукты из рецептов или я их не узнал.</p>}
+                {other.length > 0 && <p className="sheet-p muted">Ещё {other.length} {pl(other.length, "строка", "строки", "строк")} не про продукты из рецептов или я их не узнал.</p>}
                 <button className="btn" style={{ marginTop: 12 }} disabled={!store || !prices.length} onClick={saveIt}>
-                  {store ? `Сохранить ${prices.length} цен` : "Выберите магазин"}
+                  {store ? `Сохранить ${prices.length} ${pl(prices.length, "цену", "цены", "цен")}` : "Выберите магазин"}
                 </button>
                 <button className="btn ghost" style={{ marginTop: 10 }} onClick={() => setMode("menu")}>
                   Отмена
@@ -357,4 +357,12 @@ export default function ReceiptSheet({ open, onClose, onSaved, defaultStore }: {
     </AnimatePresence>,
     document.body
   );
+}
+
+function pl(n: number, one: string, few: string, many: string) {
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b === 1) return one;
+  if (b >= 2 && b <= 4) return few;
+  return many;
 }

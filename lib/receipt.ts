@@ -220,7 +220,8 @@ export function itemsFromJson(json: unknown): { items: ReceiptItem[]; keys: stri
           const qty = pickNum(f, /^(quantity|qty|count|amount)$/i);
           const sum = pickNum(f, /^(sum|total|totalSum|total_sum|fullSum|full_sum|cost_total|summa)$/i);
           const unitNum = pickNum(f, /unit|measure/i);
-          const unit = pickStr(f, /unit|measure/i) ?? (unitNum != null ? String(unitNum) : "");
+          const rawUnit = pickStr(f, /unit|measure/i) ?? (unitNum != null ? String(unitNum) : "");
+          const unit = ({ "166": "кг", "112": "л", "796": "шт", "0": "" } as Record<string, string>)[rawUnit] ?? rawUnit;
           if (!name || !(price || sum)) continue;
           const q = qty && qty > 0 ? qty : 1;
           const p = price && price > 0 ? price : (sum ?? 0) / q;
