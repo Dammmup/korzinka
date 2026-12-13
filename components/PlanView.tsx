@@ -4,8 +4,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { PRODUCT_MAP, shortLabel } from "@/lib/catalog";
 import { storeById } from "@/lib/stores";
 import { DAY_FULL, DAY_SHORT, MEAL_LABEL, MEAL_ORDER } from "@/lib/rules";
-import { load, save, tenge } from "@/lib/client";
-import type { BasketLine, Plan, Recipe } from "@/lib/types";
+import { load, post, save, savePlan, tenge } from "@/lib/client";
+import ReceiptSheet from "./ReceiptSheet";
+import type { Basket, BasketLine, Plan, Recipe } from "@/lib/types";
 
 const fmtQty = (qty: number, unit: string) => {
   if (unit === "pcs") return `${Math.round(qty * 10) / 10} шт`;
@@ -13,7 +14,40 @@ const fmtQty = (qty: number, unit: string) => {
   return `${Math.round(qty)} ${unit === "g" ? "г" : "мл"}`;
 };
 
-export default function PlanView({ plan, onNew }: { plan: Plan; onNew: () => void }) {
+const fmtDay = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) : "");
+
+/** Откуда цена: с сайта магазина сегодня, из чека или примерная по справочнику */
+export function PriceBadge({ line }: { line: BasketLine }) {
+  if (line.priceSource === "live") return <span className="src live">с сайта{line.priceDate ? ` ${fmtDay(line.priceDate)}` : ""}</span>;
+  if (line.priceSource === "receipt") return <span className="src receipt">🧾 чек {fmtDay(line.priceDate)}</span>;
+  if (line.priceSource === "estimate") return <span className="src estimate">примерно</span>;
+  return <span className="src live">из базы</span>;
+}
+const isReal = (l: BasketLine) => l.priceSource !== "estimate";
+
+export default function PlanView({ plan: initial, onNew }: { plan: Plan; onNew: () => void }) {
+  const [plan, setPlan] = useState(initial);
+  useEffect(() => setPlan(initial), [initial]);
+  const [sheet, setSheet] = useState(false);
+  const [recalc, setRecalc] = useState("");
+  const recalcPrices = async () => {
+    setRecalc("Пересчитываю корзину…");
+    try {
+      const r = await post<{ basket: Basket; note: string }>("/api/basket", { profile: plan.profile, slots: plan.slots, recipes: plan.recipes });
+      const next: Plan = {
+        ...plan,
+        basket: r.basket,
+        pricesNote: r.note,
+        budget: { ...plan.budget, total: r.basket.total, ok: r.basket.total <= plan.budget.limit },
+      };
+      setPlan(next);
+      savePlan(next);
+      const real = r.basket.lines.filter(isReal).length;
+      setRecalc(`Пересчитал: ${real} из ${r.basket.lines.length} цен теперь настоящие.`);
+    } catch (e) {
+      setRecalc(`Не получилось пересчитать: ${(e as Error).message}`);
+    }
+  };
   const days = useMemo(() => [...new Set(plan.slots.map((s) => s.day))].sort((a, b) => a - b), [plan]);
   const [tab, setTab] = useState<number | "basket">("basket");
   const [open, setOpen] = useState<string | null>(null);
@@ -101,7 +135,8 @@ export default function PlanView({ plan, onNew }: { plan: Plan; onNew: () => voi
           </div>
         )}
 
-        <WhereToBuy plan={plan} onOpen={() => setTab("basket")} />
+        <WhereToBuy plan={plan} onOpen={() => setTab("basket")} onReceipt={() => setSheet(true)} recalc={recalc} />
+        <ReceiptSheet open={sheet} onClose={() => setSheet(false)} onSaved={recalcPrices} defaultStore={Object.keys(plan.basket.byStore)[0]} />
 
         <div className="tabs" role="tablist">
           <button className={`tab ${tab === "basket" ? "on" : ""}`} onClick={() => setTab("basket")} role="tab" aria-selected={tab === "basket"}>
@@ -134,6 +169,7 @@ export default function PlanView({ plan, onNew }: { plan: Plan; onNew: () => voi
                             <small>
                               {l.packs} × {tenge(l.unitPrice)} за {fmtQty(l.packSize, l.unit)} · нужно {fmtQty(l.need, l.unit)}
                               {l.deal ? " · 🏷️ скидка" : ""}
+                              <PriceBadge line={l} />
                             </small>
                           </span>
                         </span>
@@ -257,7 +293,9 @@ function DayView({
                           <span className="ing-src">
                             {line ? (
                               <>
-                                ≈ {tenge(ingCost(line, qty))} · {store?.emoji} {store?.name ?? line.storeId}
+                                {isReal(line) ? "" : "≈ "}
+                                {tenge(ingCost(line, qty))} · {store?.emoji} {store?.name ?? line.storeId}
+                                {line.priceSource === "receipt" ? " 🧾" : line.priceSource === "live" ? " ✓" : ""}
                               </>
                             ) : pantryKeys.has(ing.key) ? (
                               "🧺 из дома"
@@ -297,13 +335,15 @@ function dishCost(r: Recipe, portions: number, lineByKey: Map<string, BasketLine
   }, 0);
 }
 
-function WhereToBuy({ plan, onOpen }: { plan: Plan; onOpen: () => void }) {
+function WhereToBuy({ plan, onOpen, onReceipt, recalc }: { plan: Plan; onOpen: () => void; onReceipt: () => void; recalc: string }) {
   const b = plan.basket;
   const chosen = plan.profile.stores.length ? plan.profile.stores : Object.keys(b.byStore);
   const used = Object.entries(b.byStore)
     .filter(([, t]) => t > 0)
     .sort((x, y) => y[1] - x[1]);
   const count = (sid: string) => b.lines.filter((l) => l.storeId === sid).length;
+  const realCount = (sid: string) => b.lines.filter((l) => l.storeId === sid && isReal(l)).length;
+  const allReal = b.lines.filter(isReal).length;
   const compare = (b.compare ?? []).filter((c) => chosen.includes(c.storeId));
   const name = (sid: string) => storeById(sid)?.name ?? sid;
   const best = compare[0];
@@ -334,6 +374,13 @@ function WhereToBuy({ plan, onOpen }: { plan: Plan; onOpen: () => void }) {
           <span style={{ flex: 1 }}>
             <b>{name(sid)}</b>
             <small>{count(sid)} товаров из списка</small>
+            <small className="store-src">
+              {realCount(sid) === count(sid)
+                ? "все цены настоящие"
+                : realCount(sid) > 0
+                  ? `${realCount(sid)} по настоящим ценам, остальные примерно`
+                  : "цены примерные"}
+            </small>
           </span>
           <b>{tenge(total)}</b>
         </div>
@@ -355,6 +402,22 @@ function WhereToBuy({ plan, onOpen }: { plan: Plan; onOpen: () => void }) {
         </div>
       )}
       {why && <p className="store-why">{why}</p>}
+      {allReal < b.lines.length && (
+        <div className="receipt-cta">
+          <span>
+            {allReal > 0 ? `Настоящих цен ${allReal} из ${b.lines.length}.` : "Сейчас цены примерные."} Отсканируйте чек из магазина, и я пересчитаю по нему.
+          </span>
+          <button className="btn" onClick={onReceipt}>
+            🧾 Чек
+          </button>
+        </div>
+      )}
+      {allReal === b.lines.length && (
+        <button className="btn ghost small" style={{ marginBottom: 8 }} onClick={onReceipt}>
+          🧾 Добавить чек
+        </button>
+      )}
+      {recalc && <p className="store-why">{recalc}</p>}
       <button className="btn ghost small" onClick={onOpen}>
         Открыть список покупок
       </button>

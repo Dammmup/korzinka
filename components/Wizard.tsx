@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { ALLERGENS, DISLIKES, PANTRY_OPTIONS, PRODUCT_MAP, shortLabel } from "@/lib/catalog";
 import { STORES } from "@/lib/stores";
 import { DAY_SHORT, defaultPortions, planDays } from "@/lib/rules";
-import { post, tenge } from "@/lib/client";
+import { loadReceipts, post, tenge } from "@/lib/client";
+import ReceiptSheet from "./ReceiptSheet";
 import type { MealType, Profile } from "@/lib/types";
 import { TOOL_LIST, ToolIcon } from "./ToolIcons";
 
@@ -218,19 +219,62 @@ function Stepper({ value, onChange, min = 0, max = 12 }: { value: number; onChan
   );
 }
 
+interface LiveInfo {
+  storeId: string;
+  ok: boolean;
+  matched: number;
+  deals: number;
+  error?: string;
+}
+
+/** Выбор магазинов и честная подпись, откуда у каждого магазина цены */
+function StoresStep({ p, patch }: { p: Profile; patch: Patch }) {
+  const [live, setLive] = useState<LiveInfo[] | null>(null);
+  const [receipts, setReceipts] = useState<Record<string, number>>({});
+  const [sheet, setSheet] = useState(false);
+  const countReceipts = () => {
+    const m: Record<string, number> = {};
+    for (const r of loadReceipts()) m[r.storeId] = (m[r.storeId] ?? 0) + 1;
+    setReceipts(m);
+  };
+  useEffect(() => {
+    countReceipts();
+    fetch("/api/prices/status")
+      .then((r) => r.json())
+      .then((d: { live: LiveInfo[] }) => setLive(d.live ?? []))
+      .catch(() => setLive([]));
+  }, []);
+  const sub = (id: string) => {
+    const l = live?.find((x) => x.storeId === id);
+    const parts: string[] = [];
+    if (l?.ok && l.matched) parts.push(`цены с сайта: ${l.matched}${l.deals ? `, скидок ${l.deals}` : ""}`);
+    if (receipts[id]) parts.push(`чеков: ${receipts[id]}`);
+    if (parts.length) return parts.join(" · ");
+    if ((id === "arbuz" || id === "galmart") && live === null) return "проверяю сайт…";
+    return "цены примерные";
+  };
+  return (
+    <>
+      <div className="grid">
+        {STORES.map((s) => (
+          <Card key={s.id} on={p.stores.includes(s.id)} onClick={() => patch({ stores: toggle(p.stores, s.id) })} emoji={s.emoji} title={s.name} sub={sub(s.id)} />
+        ))}
+      </div>
+      <div className="receipt-cta">
+        <span>Для Magnum, Small и Anvar настоящие цены берутся из ваших чеков: отсканируйте QR-код с чека.</span>
+        <button className="btn" onClick={() => setSheet(true)}>
+          🧾 Чек
+        </button>
+      </div>
+      <ReceiptSheet open={sheet} onClose={() => setSheet(false)} onSaved={countReceipts} defaultStore={p.stores[0]} />
+    </>
+  );
+}
+
 function StepBody({ id, profile: p, patch }: { id: (typeof STEPS)[number]["id"]; profile: Profile; patch: Patch }) {
   switch (id) {
     case "stores":
-      return (
-        <>
-          <div className="grid">
-            {STORES.map((s) => (
-              <Card key={s.id} on={p.stores.includes(s.id)} onClick={() => patch({ stores: toggle(p.stores, s.id) })} emoji={s.emoji} title={s.name} />
-            ))}
-          </div>
-          <div className="note">Цены пока примерные: у магазинов Алматы нет открытого API. Скидки недели в демо-режиме, пока не загружены настоящие.</div>
-        </>
-      );
+      return <StoresStep p={p} patch={patch} />;
 
     case "people": {
       const setPeople = (adults: number, kids: number) => patch({ adults, kids, portions: defaultPortions(adults, kids) });

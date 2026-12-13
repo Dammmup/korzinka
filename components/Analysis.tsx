@@ -37,7 +37,16 @@ export default function Analysis({ profile, onDone, onBack }: { profile: Profile
         setStage(0);
         setDetail("");
         const d = await atLeast(1600, post<{ deals: (Deal & { name: string })[]; realDeals: boolean; note: string }>("/api/deals", profile));
-        setDetail(d.deals.length ? `Нашёл ${d.deals.length} скидок${d.realDeals ? "" : " (демо)"}: ${d.deals.slice(0, 2).map((x) => `${shortLabel(x.name)} −${x.percent}%`).join(", ")}` : "Скидок не нашёл");
+        const real = d.deals.filter((x) => !x.demo);
+        const shown = real.length ? real : d.deals;
+        setDetail(
+          shown.length
+            ? `${real.length ? `Нашёл ${real.length} настоящих скидок` : `Настоящих скидок нет, примерные: ${shown.length}`}: ${shown
+                .slice(0, 2)
+                .map((x) => `${shortLabel(x.name)} −${x.percent}%`)
+                .join(", ")}`
+            : "Скидок не нашёл"
+        );
 
         setStage(1);
         const r = await atLeast(1800, post<{ recipes: Recipe[]; slots: Slot[]; aiUsed: boolean }>("/api/recipes", profile));

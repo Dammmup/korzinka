@@ -82,7 +82,7 @@ export function buildSlots(p: Profile, pool: Recipe[], dealKeys: Set<string>, op
 
 /** Самая низкая цена упаковки среди выбранных магазинов */
 function bestOffer(book: PriceBook, stores: string[], key: string) {
-  let best: { storeId: string; price: number; oldPrice?: number; source: BasketLine["priceSource"] } | null = null;
+  let best: { storeId: string; price: number; oldPrice?: number; source: BasketLine["priceSource"]; date?: string } | null = null;
   for (const s of stores) {
     const o = book.get(s, key);
     if (o && (!best || o.price < best.price)) best = { storeId: s, ...o };
@@ -142,6 +142,7 @@ export function buildBasket(p: Profile, slots: Slot[], recipes: Map<string, Reci
       total: packs * o.price,
       deal: Boolean(o.oldPrice && o.oldPrice > o.price),
       priceSource: o.source,
+      priceDate: o.date,
     };
   };
 

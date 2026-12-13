@@ -14,13 +14,18 @@ export interface Product {
   kind: string;
 }
 
+/** live — загружено с сайта магазина сегодня, receipt — из чека, adapter/import — из базы, estimate — справочник */
+export type PriceSource = "estimate" | "import" | "adapter" | "live" | "receipt";
+
 export interface StorePrice {
   storeId: string;
   productKey: string;
   price: number; // цена за упаковку, ₸
   oldPrice?: number; // если есть скидка
-  source: "estimate" | "import" | "adapter";
+  source: PriceSource;
   updatedAt: string;
+  /** название товара в магазине или в чеке */
+  sourceName?: string;
 }
 
 export interface Deal {
@@ -31,7 +36,7 @@ export interface Deal {
   percent: number;
   validTo?: string;
   demo?: boolean;
-  source: "estimate" | "import" | "adapter";
+  source: PriceSource;
 }
 
 export interface Ingredient {
@@ -105,6 +110,8 @@ export interface BasketLine {
   total: number;
   deal: boolean;
   priceSource: StorePrice["source"];
+  /** дата цены, если она не справочная */
+  priceDate?: string;
 }
 
 export interface Basket {

@@ -1,7 +1,7 @@
 import { RECIPES } from "@/lib/catalog";
 import { generateRecipes } from "@/lib/groq";
 import { buildSlots } from "@/lib/planner";
-import { loadPriceBook } from "@/lib/prices";
+import { clientPrices, loadPriceBook } from "@/lib/prices";
 import { normalizeProfile } from "@/lib/validate";
 import { rateLimit } from "@/lib/ratelimit";
 
@@ -9,8 +9,9 @@ export const maxDuration = 60;
 
 export async function POST(req: Request) {
   if (!rateLimit(req, 12)) return Response.json({ error: "Слишком много запросов, попробуйте через минуту" }, { status: 429 });
-  const profile = normalizeProfile(await req.json().catch(() => ({})));
-  const book = await loadPriceBook(profile.stores);
+  const body = await req.json().catch(() => ({}));
+  const profile = normalizeProfile(body);
+  const book = await loadPriceBook(profile.stores, clientPrices(body?.__prices));
   const dealKeys = new Set(book.deals.map((d) => d.productKey));
 
   const countPerMeal: Record<string, number> = {};

@@ -1,5 +1,5 @@
 "use client";
-import type { Plan, Profile } from "./types";
+import type { Plan, Profile, StorePrice } from "./types";
 import { defaultPortions } from "./rules";
 
 export const PROFILE_KEY = "korzinka-profile-v1";
@@ -45,8 +45,35 @@ export function save(key: string, v: unknown) {
   }
 }
 
+/** Чек, сохранённый на телефоне */
+export interface SavedReceipt {
+  id: string;
+  storeId: string;
+  date: string;
+  seller?: string;
+  total?: number;
+  ofd: string;
+  itemCount: number;
+  prices: StorePrice[];
+}
+export const RECEIPTS_KEY = "korzinka-receipts-v1";
+export const loadReceipts = () => load<SavedReceipt[]>(RECEIPTS_KEY, []);
+export const saveReceipts = (r: SavedReceipt[]) => save(RECEIPTS_KEY, r.slice(0, 60));
+/** Цены из чеков для сервера: по каждому товару в магазине самая свежая */
+export function receiptPrices(): StorePrice[] {
+  const best = new Map<string, StorePrice>();
+  for (const r of loadReceipts())
+    for (const p of r.prices) {
+      const id = `${p.storeId}:${p.productKey}`;
+      const cur = best.get(id);
+      if (!cur || p.updatedAt > cur.updatedAt) best.set(id, p);
+    }
+  return [...best.values()];
+}
+
 export async function post<T>(url: string, body: unknown): Promise<T> {
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const withPrices = body && typeof body === "object" && !Array.isArray(body) ? { ...(body as object), __prices: receiptPrices() } : body;
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(withPrices) });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((data as { error?: string }).error || `Ошибка ${res.status}`);
   return data as T;

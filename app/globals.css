@@ -188,3 +188,35 @@ input { font: inherit; color: inherit; }
 .tag.money { background: var(--mint-soft); color: var(--mint-dark); }
 .meal-body li.ing { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
 .ing-src { margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; }
+
+/* цены: откуда взяты */
+.src { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+.src.live { background: var(--mint-soft); color: var(--mint-dark); }
+.src.receipt { background: var(--butter-soft); color: #8a6512; }
+.src.estimate { background: #eef0ee; color: var(--muted); font-weight: 600; }
+.store-src { display: block; font-size: 12px; color: var(--muted); }
+.receipt-cta { display: flex; gap: 10px; align-items: center; background: var(--butter-soft); border-radius: 16px; padding: 10px 12px; margin-top: 10px; font-size: 13px; color: #6d5410; }
+.receipt-cta .btn { width: auto; padding: 9px 12px; font-size: 14px; white-space: nowrap; box-shadow: none; }
+
+/* лист снизу: чеки */
+.sheet-back { position: fixed; inset: 0; background: rgba(20, 35, 30, 0.38); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; background: var(--bg); border-radius: 24px 24px 0 0; padding: 16px 16px calc(20px + var(--safe-bottom)); box-shadow: 0 -10px 30px rgba(0,0,0,0.12); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 17px; }
+.sheet-x { border: none; background: var(--surface); width: 36px; height: 36px; border-radius: 99px; font-size: 15px; flex-shrink: 0; }
+.sheet-p { font-size: 14px; color: var(--ink); margin: 6px 0 12px; line-height: 1.4; }
+.sheet-p.muted { color: var(--muted); font-size: 13px; }
+.sheet-label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.sheet-wait { text-align: center; padding: 30px 0; }
+.sheet-wait .big { font-size: 56px; display: inline-block; }
+.note.ok { background: var(--mint-soft); color: var(--mint-dark); margin: 0 0 8px; }
+.note.warn { background: var(--apricot-soft); color: #9a4a22; }
+.input { width: 100%; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; background: var(--surface); font-size: 15px; }
+.receipts { margin-top: 14px; background: var(--surface); border-radius: 16px; padding: 10px 12px; }
+.receipts > small { color: var(--muted); font-size: 12px; }
+.receipt-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+.receipt-row:last-child { border-bottom: none; }
+.receipt-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.receipt-row small { display: block; color: var(--muted); font-size: 12px; }
+.cam { position: relative; text-align: center; }
+.cam video { width: 100%; border-radius: 18px; background: #000; aspect-ratio: 3 / 4; object-fit: cover; }
+.cam-frame { position: absolute; left: 18%; right: 18%; top: 12%; aspect-ratio: 1; border: 3px solid rgba(255,255,255,0.85); border-radius: 18px; pointer-events: none; }
